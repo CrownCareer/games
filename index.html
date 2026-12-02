@@ -169,16 +169,21 @@
             color: var(--blue);
         }
 
-        /* ওপর থেকে পড়ার জায়গা ও নিচে লেখার বক্সের মাঝে আরও বেশি জায়গা ও দূরত্ব */
+        /* ওপর থেকে পড়ার এরিয়া ও নিচে লেখার বক্সের মাঝখানের দূরত্ব অনেক বাড়ানো হয়েছে */
         .arena {
             position: relative;
             flex: 1;
-            min-height: 520px;
+            min-height: 580px;
             background: linear-gradient(180deg, #f8fbff 0%, #e9f1f8 100%);
             border: 2px solid var(--blue);
             border-radius: 10px;
             overflow: hidden;
-            margin-bottom: 44px;
+            margin-bottom: 0;
+        }
+        .vertical-gap {
+            height: 90px;
+            width: 100%;
+            flex-shrink: 0;
         }
         .falling-word {
             position: absolute;
@@ -216,7 +221,7 @@
             border: 1px solid #cbd5e1;
             border-radius: 10px;
             padding: 20px 22px;
-            margin-top: 8px;
+            margin-top: 0;
         }
         .type-area {
             display: flex;
@@ -276,7 +281,8 @@
             .hud { grid-template-columns: 1fr 1fr; }
             .falling-word { font-size: 22px; padding: 8px 16px; }
             .wrap { padding: 12px; }
-            .arena { min-height: 410px; margin-bottom: 30px; }
+            .arena { min-height: 440px; }
+            .vertical-gap { height: 60px; }
         }
     </style>
 </head>
@@ -343,6 +349,8 @@
             <div id="falling-word" class="falling-word">প্রস্তুত</div>
             <div class="bottom-line"></div>
         </div>
+
+        <div class="vertical-gap"></div>
 
         <div class="type-panel">
             <div class="type-area">
