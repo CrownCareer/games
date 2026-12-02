@@ -208,10 +208,10 @@
             position: absolute;
             left: 12%;
             right: 12%;
-            bottom: 48px;
+            bottom: 12px;
             height: 2px;
             background: var(--red);
-            opacity: 0.45;
+            opacity: 0.5;
         }
 
         .type-panel {
@@ -334,7 +334,7 @@
                 <span id="hud-level-progress" class="hud-val">0 / 10</span>
             </div>
             <div class="hud-box">
-                <span class="hud-label">দাগ পারের পর ভুল বাকি (৩ বার)</span>
+                <span class="hud-label">ভুল বাকি (৩ থেকে ১ এক এক করে কমবে)</span>
                 <span id="hud-tries" class="hud-val lives-red">3</span>
             </div>
             <div class="hud-box">
@@ -399,7 +399,7 @@
     let level = 1;
     let levelCorrectCount = 0;
     let totalCorrectCount = 0;
-    let wrongAttemptsAfterLine = 0;
+    let remainingMistakes = 3;
     const MAX_WRONG_AFTER_LINE = 3;
     const WORDS_PER_LEVEL = 10;
 
@@ -536,14 +536,13 @@
     function updateHUD() {
         document.getElementById("hud-level").innerText = String(level);
         document.getElementById("hud-level-progress").innerText = `${levelCorrectCount} / ${WORDS_PER_LEVEL}`;
-        document.getElementById("hud-tries").innerText = String(MAX_WRONG_AFTER_LINE - wrongAttemptsAfterLine);
+        document.getElementById("hud-tries").innerText = String(remainingMistakes);
         const speedMult = (getCurrentSpeed() / getBaseSpeed()).toFixed(1);
         document.getElementById("hud-total-speed").innerText = `${totalCorrectCount} | ${speedMult}x`;
     }
 
     function spawnWord() {
         currentWord = generateNextWord();
-        wrongAttemptsAfterLine = 0;
         hasCrossedBottomLine = false;
         fallY = 6;
         isAdvancing = false;
@@ -590,7 +589,7 @@
         const lineEl = arena.querySelector(".bottom-line");
         const arenaHeight = arena.clientHeight;
         const wordHeight = wordEl.offsetHeight || 50;
-        const lineTop = lineEl ? lineEl.offsetTop : (arenaHeight - 48);
+        const lineTop = lineEl ? lineEl.offsetTop : (arenaHeight - 12);
 
         fallY += getCurrentSpeed() * dt;
         wordEl.style.top = fallY + "px";
@@ -599,7 +598,7 @@
             hasCrossedBottomLine = true;
             const fb = document.getElementById("feedback");
             fb.className = "feedback err";
-            fb.innerText = `"${currentWord}" শব্দটি নিচের দাগ পার হয়ে গেছে! এখন ভুল করলে ৩ বারের হিসাবে ধরা হবে (ভুল বাকি: ${MAX_WRONG_AFTER_LINE - wrongAttemptsAfterLine} বার)।`;
+            fb.innerText = `"${currentWord}" শব্দটি নিচের লাল দাগ পার হয়ে গেছে! এখন ভুল করলে ৩ থেকে ১ এক এক করে কমবে (বাকি: ${remainingMistakes})।`;
         }
 
         if (!isAdvancing && fallY >= arenaHeight) {
@@ -634,7 +633,7 @@
         if (isAdvancing || !hasCrossedBottomLine || errorLockedForCurrentMismatch) return;
         errorLockedForCurrentMismatch = true;
 
-        wrongAttemptsAfterLine++;
+        remainingMistakes = Math.max(0, remainingMistakes - 1);
         updateHUD();
 
         const wordEl = document.getElementById("falling-word");
@@ -645,13 +644,13 @@
         inputEl.classList.add("input-error");
         setTimeout(() => wordEl.classList.remove("wrong-shake"), 300);
 
-        if (wrongAttemptsAfterLine >= MAX_WRONG_AFTER_LINE) {
-            triggerRestart(`"${currentWord}" শব্দটি নিচের দাগ পার হওয়ার পর ৩ বার ভুল করেছেন। তাই নতুন করে শুরু করতে হবে।`);
+        if (remainingMistakes <= 0) {
+            triggerRestart(`নিচের লাল দাগ পার হওয়ার পর ৩ বার ভুল পূর্ণ হয়েছে। তাই নতুন করে শুরু করতে হবে।`);
             return;
         }
 
         fb.className = "feedback err";
-        fb.innerText = `দাগ পার হওয়ার পর ভুল হয়েছে! আর ${MAX_WRONG_AFTER_LINE - wrongAttemptsAfterLine} বার ভুল করতে পারবেন।`;
+        fb.innerText = `দাগ পার হওয়ার পর ভুল হয়েছে! ভুল বাকি: ${remainingMistakes} বার।`;
     }
 
     function submitWord(isManualCheck = false) {
@@ -712,7 +711,7 @@
         level = 1;
         levelCorrectCount = 0;
         totalCorrectCount = 0;
-        wrongAttemptsAfterLine = 0;
+        remainingMistakes = MAX_WRONG_AFTER_LINE;
         hasCrossedBottomLine = false;
         lastTimestamp = null;
         isAdvancing = false;
@@ -725,7 +724,7 @@
         document.getElementById("game-screen").classList.remove("hidden");
 
         document.getElementById("feedback").className = "feedback info";
-        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—নিচের দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না।";
+        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—নিচের লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না।";
 
         spawnWord();
         isRunning = true;
