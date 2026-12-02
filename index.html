@@ -224,6 +224,10 @@
             outline: none;
             font-family: inherit;
         }
+        #word-input.input-error {
+            border-color: var(--red);
+            background: #fff5f5;
+        }
         .feedback {
             min-height: 26px;
             margin-top: 10px;
@@ -272,11 +276,11 @@
     <!-- শুরু করার আগে ভাষা ও মোড নির্বাচন -->
     <div id="setup-screen" class="card">
         <div class="top-bar">
-            <span style="font-weight:bold; color:#475569;">অটো-চেক সক্রিয়</span>
+            <span style="font-weight:bold; color:#475569;">লিখার সাথে সাথে অটো-চেক সক্রিয়</span>
             <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
         <h1 class="title">⌨️ টাইপিং মাস্টার — ওয়ার্ড ট্রেনার</h1>
-        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। শব্দ মিললে নিজে থেকেই পরের শব্দে যাবে; প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে। একটি শব্দে ৩ বার ভুল করলে নতুন করে শুরু করতে হবে।</p>
+        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। লিখার সাথে সাথেই চেক হবে—ভুল বা সঠিক যাই হোক নিজে থেকেই কাজ করবে। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে। একটি শব্দে ৩ বার ভুল করলে নতুন করে শুরু করতে হবে।</p>
 
         <div class="setup-grid">
             <div class="option-group">
@@ -302,7 +306,7 @@
     <!-- মূল অনুশীলন স্ক্রিন -->
     <div id="game-screen" class="card hidden">
         <div class="top-bar">
-            <span style="font-weight:bold; color:var(--blue);">⚡ অটো-চেক চালু: সঠিক শব্দ লিখলেই নিজে থেকে এগোবে</span>
+            <span style="font-weight:bold; color:var(--blue);">⚡ লিখার সাথে সাথে অটো-চেক চালু</span>
             <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
 
@@ -331,11 +335,11 @@
         </div>
 
         <div class="type-area">
-            <input type="text" id="word-input" placeholder="ওপরের শব্দটি দেখে টাইপ করুন (সঠিক হলে নিজে থেকেই চেক হবে)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input type="text" id="word-input" placeholder="লিখতে থাকুন—লিখার সাথে সাথেই অটো চেক হবে..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
             <button type="button" class="btn btn-success" onclick="submitWord(true)">চেক</button>
         </div>
 
-        <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—সঠিক শব্দ টাইপ করুন।</div>
+        <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—লিখার সাথে সাথেই চেক হচ্ছে।</div>
     </div>
 
     <!-- রিস্টার্ট / নতুন করে শুরু করার স্ক্রিন -->
@@ -389,6 +393,7 @@
     let lastTimestamp = null;
     let isRunning = false;
     let isAdvancing = false;
+    let errorLockedForCurrentMismatch = false;
 
     function enterFullscreen() {
         const target = document.documentElement;
@@ -520,6 +525,7 @@
         wrongAttemptsOnCurrentWord = 0;
         fallY = 6;
         isAdvancing = false;
+        errorLockedForCurrentMismatch = false;
 
         const wordEl = document.getElementById("falling-word");
         wordEl.classList.remove("wrong-shake");
@@ -527,6 +533,7 @@
         wordEl.style.top = fallY + "px";
 
         const inputEl = document.getElementById("word-input");
+        inputEl.classList.remove("input-error");
         inputEl.value = "";
         inputEl.focus();
         updateHUD();
@@ -535,6 +542,7 @@
     function triggerRestart(reasonText) {
         isRunning = false;
         isAdvancing = false;
+        errorLockedForCurrentMismatch = false;
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
@@ -601,31 +609,19 @@
         spawnWord();
     }
 
-    function submitWord(isManualCheck = false) {
-        if (!isRunning || isAdvancing) return;
-        const inputEl = document.getElementById("word-input");
-        const typed = inputEl.value.normalize("NFC");
-        const fb = document.getElementById("feedback");
-
-        if (typed === currentWord) {
-            handleCorrectWord();
-            return;
-        }
-
-        if (!isManualCheck) {
-            return;
-        }
-
-        if (!typed.trim()) {
-            fb.className = "feedback info";
-            fb.innerText = "আগে শব্দটি টাইপ করুন।";
-            return;
-        }
+    function registerTypingMistake() {
+        if (isAdvancing || errorLockedForCurrentMismatch) return;
+        errorLockedForCurrentMismatch = true;
 
         wrongAttemptsOnCurrentWord++;
         updateHUD();
+
         const wordEl = document.getElementById("falling-word");
+        const inputEl = document.getElementById("word-input");
+        const fb = document.getElementById("feedback");
+
         wordEl.classList.add("wrong-shake");
+        inputEl.classList.add("input-error");
         setTimeout(() => wordEl.classList.remove("wrong-shake"), 300);
 
         if (wrongAttemptsOnCurrentWord >= MAX_WRONG_PER_WORD) {
@@ -634,17 +630,45 @@
         }
 
         fb.className = "feedback err";
-        fb.innerText = `ভুল হয়েছে! এই শব্দে আর ${MAX_WRONG_PER_WORD - wrongAttemptsOnCurrentWord} বার ভুল করতে পারবেন।`;
-        inputEl.value = "";
-        inputEl.focus();
+        fb.innerText = `লিখায় ভুল হয়েছে! এই শব্দে আর ${MAX_WRONG_PER_WORD - wrongAttemptsOnCurrentWord} বার ভুল করতে পারবেন।`;
+    }
+
+    function submitWord(isManualCheck = false) {
+        if (!isRunning || isAdvancing) return;
+        const inputEl = document.getElementById("word-input");
+        const typed = inputEl.value.normalize("NFC");
+        if (typed === currentWord || typed.trim() === currentWord) {
+            handleCorrectWord();
+        } else if (isManualCheck) {
+            errorLockedForCurrentMismatch = false;
+            registerTypingMistake();
+        }
     }
 
     const wordInputEl = document.getElementById("word-input");
     wordInputEl.addEventListener("input", function () {
         if (!isRunning || isAdvancing) return;
         const currentVal = this.value.normalize("NFC");
+
+        if (!currentVal) {
+            errorLockedForCurrentMismatch = false;
+            this.classList.remove("input-error");
+            return;
+        }
+
         if (currentVal === currentWord || currentVal.trim() === currentWord) {
             handleCorrectWord();
+            return;
+        }
+
+        const targetNorm = currentWord.normalize("NFC");
+        const isPrefixMatch = targetNorm.startsWith(currentVal);
+
+        if (isPrefixMatch) {
+            errorLockedForCurrentMismatch = false;
+            this.classList.remove("input-error");
+        } else {
+            registerTypingMistake();
         }
     });
 
@@ -665,6 +689,7 @@
         wrongAttemptsOnCurrentWord = 0;
         lastTimestamp = null;
         isAdvancing = false;
+        errorLockedForCurrentMismatch = false;
 
         enterFullscreen();
 
@@ -673,7 +698,7 @@
         document.getElementById("game-screen").classList.remove("hidden");
 
         document.getElementById("feedback").className = "feedback info";
-        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—সঠিক শব্দ টাইপ করলেই অটো চেক হবে।";
+        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—লিখার সাথে সাথেই চেক হচ্ছে।";
 
         spawnWord();
         isRunning = true;
@@ -687,6 +712,7 @@
     function backToSetup() {
         isRunning = false;
         isAdvancing = false;
+        errorLockedForCurrentMismatch = false;
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
