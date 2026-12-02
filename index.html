@@ -290,11 +290,11 @@
     <!-- শুরু করার আগে ভাষা ও মোড নির্বাচন -->
     <div id="setup-screen" class="card">
         <div class="top-bar">
-            <span style="font-weight:bold; color:#475569;">লিখার সাথে সাথে অটো-চেক ও নিচের দাগ পার হওয়ার পর ৩ বার ভুলের নিয়ম সক্রিয়</span>
+            <span style="font-weight:bold; color:#475569;">দাগ পার হলে বা ভুল লিখলে ৩ থেকে ১ করে কমবে</span>
             <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
         <h1 class="title">⌨️ টাইপিং মাস্টার — ওয়ার্ড ট্রেনার</h1>
-        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। লিখার সাথে সাথেই চেক হবে—শব্দটি নিচের দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না; দাগ পার হওয়ার পর ৩ বার ভুল হলে নতুন করে শুরু করতে হবে। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে।</p>
+        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। শব্দ নিচের লাল দাগ পার হলে ১ বার ভুল কমবে, আবার লিখলে এবং সঠিক না হলেও ১ বার ভুল কমবে—মোট ৩ বার ভুল হলে নতুন করে শুরু করতে হবে। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে।</p>
 
         <div class="setup-grid">
             <div class="option-group">
@@ -320,7 +320,7 @@
     <!-- মূল অনুশীলন স্ক্রিন -->
     <div id="game-screen" class="card hidden">
         <div class="top-bar">
-            <span style="font-weight:bold; color:var(--blue);">⚡ লিখার সাথে সাথে অটো-চেক চালু • নিচের দাগ পার হওয়ার পর ৩ বার ভুলের হিসাব</span>
+            <span style="font-weight:bold; color:var(--blue);">⚡ লিখার সাথে সাথে অটো-চেক চালু • প্রতি ভুলে ৩ থেকে ১ করে কমবে</span>
             <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
 
@@ -334,7 +334,7 @@
                 <span id="hud-level-progress" class="hud-val">0 / 10</span>
             </div>
             <div class="hud-box">
-                <span class="hud-label">ভুল বাকি (৩ থেকে ১ এক এক করে কমবে)</span>
+                <span class="hud-label">ভুল বাকি (৩ থেকে ১ করে কমবে)</span>
                 <span id="hud-tries" class="hud-val lives-red">3</span>
             </div>
             <div class="hud-box">
@@ -350,18 +350,18 @@
 
         <div class="type-panel">
             <div class="type-area">
-                <input type="text" id="word-input" placeholder="লিখতে থাকুন—নিচের দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না; দাগ পার হলে ৩ বার ভুলের সুযোগ..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <input type="text" id="word-input" placeholder="লিখতে থাকুন—দাগ পার হলে বা ভুল লিখলে ৩ থেকে ১ করে কমবে..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
                 <button type="button" class="btn btn-success" onclick="submitWord(true)">চেক</button>
             </div>
 
-            <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—নিচের দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না।</div>
+            <div id="feedback" class="feedback info">শুরু হয়েছে! দাগ পার হলে বা ভুল লিখলে প্রতিবার ৩ থেকে ১ করে কমবে।</div>
         </div>
     </div>
 
     <!-- রিস্টার্ট / নতুন করে শুরু করার স্ক্রিন -->
     <div id="gameover-screen" class="card gameover-box hidden">
         <h2 id="gameover-heading" style="color: var(--red);">নতুন করে শুরু করতে হবে</h2>
-        <p id="gameover-reason">নিচের দাগ পার হওয়ার পর ৩ বার ভুল হওয়ায় বর্তমান রাউন্ড শেষ হয়েছে।</p>
+        <p id="gameover-reason">৩ বার ভুল পূর্ণ হওয়ায় বর্তমান রাউন্ড শেষ হয়েছে।</p>
 
         <div class="stats-row">
             <div class="stat-pill">পৌঁছানো ধাপ: <b id="end-level">1</b></div>
@@ -400,7 +400,7 @@
     let levelCorrectCount = 0;
     let totalCorrectCount = 0;
     let remainingMistakes = 3;
-    const MAX_WRONG_AFTER_LINE = 3;
+    const MAX_MISTAKES = 3;
     const WORDS_PER_LEVEL = 10;
 
     let currentWord = "";
@@ -409,8 +409,8 @@
     let lastTimestamp = null;
     let isRunning = false;
     let isAdvancing = false;
-    let hasCrossedBottomLine = false;
-    let prevInputLen = 0;
+    let linePenaltyCountedForWord = false;
+    let lastWrongValue = "";
 
     function enterFullscreen() {
         const target = document.documentElement;
@@ -543,10 +543,10 @@
 
     function spawnWord() {
         currentWord = generateNextWord();
-        hasCrossedBottomLine = false;
+        linePenaltyCountedForWord = false;
+        lastWrongValue = "";
         fallY = 6;
         isAdvancing = false;
-        prevInputLen = 0;
 
         const wordEl = document.getElementById("falling-word");
         wordEl.classList.remove("wrong-shake");
@@ -563,7 +563,8 @@
     function triggerRestart(reasonText) {
         isRunning = false;
         isAdvancing = false;
-        prevInputLen = 0;
+        linePenaltyCountedForWord = false;
+        lastWrongValue = "";
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
@@ -578,6 +579,30 @@
         document.getElementById("gameover-screen").classList.remove("hidden");
     }
 
+    function deductMistake(message) {
+        if (isAdvancing || !isRunning) return;
+
+        remainingMistakes -= 1;
+        if (remainingMistakes < 0) remainingMistakes = 0;
+        updateHUD();
+
+        const wordEl = document.getElementById("falling-word");
+        const inputEl = document.getElementById("word-input");
+        const fb = document.getElementById("feedback");
+
+        wordEl.classList.add("wrong-shake");
+        inputEl.classList.add("input-error");
+        setTimeout(() => wordEl.classList.remove("wrong-shake"), 300);
+
+        if (remainingMistakes <= 0) {
+            triggerRestart(`${message} ৩ বার ভুল পূর্ণ হওয়ায় নতুন করে শুরু করতে হবে।`);
+            return;
+        }
+
+        fb.className = "feedback err";
+        fb.innerText = `${message} ভুল বাকি: ${remainingMistakes} বার।`;
+    }
+
     function stepFall(timestamp) {
         if (!isRunning) return;
         if (!lastTimestamp) lastTimestamp = timestamp;
@@ -586,23 +611,22 @@
 
         const arena = document.getElementById("arena");
         const wordEl = document.getElementById("falling-word");
-        const lineEl = arena.querySelector(".bottom-line");
         const arenaHeight = arena.clientHeight;
         const wordHeight = wordEl.offsetHeight || 50;
-        const lineTop = lineEl ? lineEl.offsetTop : (arenaHeight - 12);
+        const lineTop = arenaHeight - 12;
 
         fallY += getCurrentSpeed() * dt;
         wordEl.style.top = fallY + "px";
 
-        if (!isAdvancing && !hasCrossedBottomLine && fallY + wordHeight >= lineTop) {
-            hasCrossedBottomLine = true;
-            const fb = document.getElementById("feedback");
-            fb.className = "feedback err";
-            fb.innerText = `"${currentWord}" শব্দটি নিচের লাল দাগ পার হয়ে গেছে! ভুল বাকি: ${remainingMistakes} বার।`;
+        if (!isAdvancing && !linePenaltyCountedForWord && fallY + wordHeight >= lineTop) {
+            linePenaltyCountedForWord = true;
+            deductMistake(`"${currentWord}" শব্দটি নিচের লাল দাগ পার হয়ে গেছে!`);
+            if (!isRunning) return;
         }
 
         if (!isAdvancing && fallY >= arenaHeight) {
             fallY = 6;
+            linePenaltyCountedForWord = false;
             wordEl.style.top = fallY + "px";
         }
 
@@ -629,38 +653,14 @@
         spawnWord();
     }
 
-    function registerTypingMistake() {
-        if (isAdvancing || !hasCrossedBottomLine) return;
-
-        remainingMistakes -= 1;
-        if (remainingMistakes < 0) remainingMistakes = 0;
-        updateHUD();
-
-        const wordEl = document.getElementById("falling-word");
-        const inputEl = document.getElementById("word-input");
-        const fb = document.getElementById("feedback");
-
-        wordEl.classList.add("wrong-shake");
-        inputEl.classList.add("input-error");
-        setTimeout(() => wordEl.classList.remove("wrong-shake"), 300);
-
-        if (remainingMistakes <= 0) {
-            triggerRestart(`নিচের লাল দাগ পার হওয়ার পর ৩ বার ভুল পূর্ণ হয়েছে। তাই নতুন করে শুরু করতে হবে।`);
-            return;
-        }
-
-        fb.className = "feedback err";
-        fb.innerText = `দাগ পার হওয়ার পর ভুল হয়েছে! ভুল বাকি: ${remainingMistakes} বার।`;
-    }
-
     function submitWord(isManualCheck = false) {
         if (!isRunning || isAdvancing) return;
         const inputEl = document.getElementById("word-input");
         const typed = inputEl.value.normalize("NFC");
         if (typed === currentWord || typed.trim() === currentWord) {
             handleCorrectWord();
-        } else if (isManualCheck && hasCrossedBottomLine) {
-            registerTypingMistake();
+        } else if (isManualCheck) {
+            deductMistake(`লিখা সঠিক নয়!`);
         }
     }
 
@@ -668,23 +668,16 @@
     wordInputEl.addEventListener("input", function () {
         if (!isRunning || isAdvancing) return;
         const currentVal = this.value.normalize("NFC");
-        const newLen = currentVal.length;
 
         if (!currentVal) {
-            prevInputLen = 0;
+            lastWrongValue = "";
             this.classList.remove("input-error");
             return;
         }
 
         if (currentVal === currentWord || currentVal.trim() === currentWord) {
-            prevInputLen = newLen;
+            lastWrongValue = "";
             handleCorrectWord();
-            return;
-        }
-
-        if (!hasCrossedBottomLine) {
-            prevInputLen = newLen;
-            this.classList.remove("input-error");
             return;
         }
 
@@ -692,13 +685,11 @@
         const isPrefixMatch = targetNorm.startsWith(currentVal);
 
         if (isPrefixMatch) {
-            prevInputLen = newLen;
+            lastWrongValue = "";
             this.classList.remove("input-error");
-        } else {
-            if (newLen > prevInputLen || prevInputLen === 0) {
-                registerTypingMistake();
-            }
-            prevInputLen = newLen;
+        } else if (currentVal !== lastWrongValue) {
+            lastWrongValue = currentVal;
+            deductMistake(`লিখা সঠিক নয়!`);
         }
     });
 
@@ -716,11 +707,11 @@
         level = 1;
         levelCorrectCount = 0;
         totalCorrectCount = 0;
-        remainingMistakes = MAX_WRONG_AFTER_LINE;
-        hasCrossedBottomLine = false;
+        remainingMistakes = MAX_MISTAKES;
+        linePenaltyCountedForWord = false;
+        lastWrongValue = "";
         lastTimestamp = null;
         isAdvancing = false;
-        prevInputLen = 0;
 
         enterFullscreen();
 
@@ -729,7 +720,7 @@
         document.getElementById("game-screen").classList.remove("hidden");
 
         document.getElementById("feedback").className = "feedback info";
-        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—নিচের লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না।";
+        document.getElementById("feedback").innerText = "শুরু হয়েছে! দাগ পার হলে বা ভুল লিখলে প্রতিবার ৩ থেকে ১ করে কমবে।";
 
         spawnWord();
         isRunning = true;
@@ -743,8 +734,8 @@
     function backToSetup() {
         isRunning = false;
         isAdvancing = false;
-        hasCrossedBottomLine = false;
-        prevInputLen = 0;
+        linePenaltyCountedForWord = false;
+        lastWrongValue = "";
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
