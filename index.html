@@ -410,7 +410,7 @@
     let isRunning = false;
     let isAdvancing = false;
     let hasCrossedBottomLine = false;
-    let errorLockedForCurrentMismatch = false;
+    let lastCheckedInput = "";
 
     function enterFullscreen() {
         const target = document.documentElement;
@@ -546,7 +546,7 @@
         hasCrossedBottomLine = false;
         fallY = 6;
         isAdvancing = false;
-        errorLockedForCurrentMismatch = false;
+        lastCheckedInput = "";
 
         const wordEl = document.getElementById("falling-word");
         wordEl.classList.remove("wrong-shake");
@@ -563,7 +563,7 @@
     function triggerRestart(reasonText) {
         isRunning = false;
         isAdvancing = false;
-        errorLockedForCurrentMismatch = false;
+        lastCheckedInput = "";
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
@@ -586,10 +586,9 @@
 
         const arena = document.getElementById("arena");
         const wordEl = document.getElementById("falling-word");
-        const lineEl = arena.querySelector(".bottom-line");
         const arenaHeight = arena.clientHeight;
         const wordHeight = wordEl.offsetHeight || 50;
-        const lineTop = lineEl ? lineEl.offsetTop : (arenaHeight - 12);
+        const lineTop = arenaHeight - 12;
 
         fallY += getCurrentSpeed() * dt;
         wordEl.style.top = fallY + "px";
@@ -598,7 +597,7 @@
             hasCrossedBottomLine = true;
             const fb = document.getElementById("feedback");
             fb.className = "feedback err";
-            fb.innerText = `"${currentWord}" শব্দটি নিচের লাল দাগ পার হয়ে গেছে! এখন ভুল করলে ৩ থেকে ১ এক এক করে কমবে (বাকি: ${remainingMistakes})।`;
+            fb.innerText = `"${currentWord}" শব্দটি নিচের লাল দাগ পার হয়ে গেছে! ভুল বাকি: ${remainingMistakes} বার।`;
         }
 
         if (!isAdvancing && fallY >= arenaHeight) {
@@ -630,8 +629,7 @@
     }
 
     function registerTypingMistake() {
-        if (isAdvancing || !hasCrossedBottomLine || errorLockedForCurrentMismatch) return;
-        errorLockedForCurrentMismatch = true;
+        if (isAdvancing || !hasCrossedBottomLine) return;
 
         remainingMistakes = Math.max(0, remainingMistakes - 1);
         updateHUD();
@@ -660,7 +658,6 @@
         if (typed === currentWord || typed.trim() === currentWord) {
             handleCorrectWord();
         } else if (isManualCheck && hasCrossedBottomLine) {
-            errorLockedForCurrentMismatch = false;
             registerTypingMistake();
         }
     }
@@ -671,7 +668,7 @@
         const currentVal = this.value.normalize("NFC");
 
         if (!currentVal) {
-            errorLockedForCurrentMismatch = false;
+            lastCheckedInput = "";
             this.classList.remove("input-error");
             return;
         }
@@ -686,13 +683,18 @@
             return;
         }
 
+        if (currentVal === lastCheckedInput) {
+            return;
+        }
+
         const targetNorm = currentWord.normalize("NFC");
         const isPrefixMatch = targetNorm.startsWith(currentVal);
 
         if (isPrefixMatch) {
-            errorLockedForCurrentMismatch = false;
+            lastCheckedInput = currentVal;
             this.classList.remove("input-error");
         } else {
+            lastCheckedInput = currentVal;
             registerTypingMistake();
         }
     });
@@ -715,7 +717,7 @@
         hasCrossedBottomLine = false;
         lastTimestamp = null;
         isAdvancing = false;
-        errorLockedForCurrentMismatch = false;
+        lastCheckedInput = "";
 
         enterFullscreen();
 
@@ -739,7 +741,7 @@
         isRunning = false;
         isAdvancing = false;
         hasCrossedBottomLine = false;
-        errorLockedForCurrentMismatch = false;
+        lastCheckedInput = "";
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
