@@ -172,18 +172,17 @@
             color: var(--blue);
         }
 
-        /* উপরের ঘেরা বক্স ছাড়া খোলা ট্র্যাক ও নিচের লেখার মাঝে পরিষ্কার দূরত্ব */
+        /* ঘেরা বক্স ছাড়া খোলা ট্র্যাক—বাকি জায়গা নিয়ে নিচে লেখার প্যানেলকে তলানিতে ঠেলে দেয় */
         .arena {
             position: relative;
-            height: 270px;
-            min-height: 230px;
+            flex: 1;
+            min-height: 240px;
             background: transparent;
             border: none;
             border-radius: 0;
             overflow: hidden;
             margin-top: 8px;
-            margin-bottom: 64px;
-            flex-shrink: 0;
+            margin-bottom: 16px;
         }
         .falling-word {
             position: absolute;
@@ -221,7 +220,7 @@
             border: 1px solid #cbd5e1;
             border-radius: 10px;
             padding: 16px 20px;
-            margin-top: 12px;
+            margin-top: auto;
             flex-shrink: 0;
         }
         .type-area {
@@ -282,7 +281,7 @@
             .hud { grid-template-columns: 1fr 1fr; }
             .falling-word { font-size: 21px; padding: 7px 14px; }
             .wrap { padding: 10px; }
-            .arena { height: 220px; min-height: 200px; margin-bottom: 42px; }
+            .arena { min-height: 200px; }
         }
     </style>
 </head>
