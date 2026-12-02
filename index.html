@@ -11,7 +11,7 @@
             --red: #dc3545;
             --amber: #e67e22;
             --teal: #17a2b8;
-            --bg: #f4f7f6;
+            --bg: #eef2f6;
             --dark: #1e293b;
         }
         * {
@@ -37,7 +37,7 @@
             max-width: 100%;
             min-height: 100vh;
             margin: 0 auto;
-            padding: 18px 24px;
+            padding: 18px 26px;
             display: flex;
             flex-direction: column;
         }
@@ -45,7 +45,7 @@
             background: #fff;
             border-radius: 10px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            padding: 24px;
+            padding: 22px 24px;
             margin-bottom: 14px;
             width: 100%;
         }
@@ -169,15 +169,16 @@
             color: var(--blue);
         }
 
+        /* ওপর থেকে পড়ার জায়গা ও নিচে লেখার বক্সের মাঝে Typing Master-এর মতো প্রশস্ত দূরত্ব */
         .arena {
             position: relative;
             flex: 1;
-            min-height: 360px;
-            background: linear-gradient(180deg, #f8fbff 0%, #eef4fa 100%);
+            min-height: 440px;
+            background: linear-gradient(180deg, #f8fbff 0%, #e9f1f8 100%);
             border: 2px solid var(--blue);
             border-radius: 10px;
             overflow: hidden;
-            margin-bottom: 14px;
+            margin-bottom: 28px;
         }
         .falling-word {
             position: absolute;
@@ -210,6 +211,13 @@
             opacity: 0.55;
         }
 
+        .type-panel {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-top: 4px;
+        }
         .type-area {
             display: flex;
             gap: 10px;
@@ -223,6 +231,7 @@
             border-radius: 8px;
             outline: none;
             font-family: inherit;
+            background: #fff;
         }
         #word-input.input-error {
             border-color: var(--red);
@@ -267,6 +276,7 @@
             .hud { grid-template-columns: 1fr 1fr; }
             .falling-word { font-size: 22px; padding: 8px 16px; }
             .wrap { padding: 12px; }
+            .arena { min-height: 360px; margin-bottom: 20px; }
         }
     </style>
 </head>
@@ -334,12 +344,14 @@
             <div class="bottom-line"></div>
         </div>
 
-        <div class="type-area">
-            <input type="text" id="word-input" placeholder="লিখতে থাকুন—লিখার সাথে সাথেই অটো চেক হবে..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-            <button type="button" class="btn btn-success" onclick="submitWord(true)">চেক</button>
-        </div>
+        <div class="type-panel">
+            <div class="type-area">
+                <input type="text" id="word-input" placeholder="লিখতে থাকুন—লিখার সাথে সাথেই অটো চেক হবে..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <button type="button" class="btn btn-success" onclick="submitWord(true)">চেক</button>
+            </div>
 
-        <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—লিখার সাথে সাথেই চেক হচ্ছে।</div>
+            <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—লিখার সাথে সাথেই চেক হচ্ছে।</div>
+        </div>
     </div>
 
     <!-- রিস্টার্ট / নতুন করে শুরু করার স্ক্রিন -->
@@ -506,17 +518,21 @@
             : generateEnglishWord(selectedMode);
     }
 
+    function getBaseSpeed() {
+        return selectedMode === "easy" ? 36 : (selectedMode === "medium" ? 56 : 78);
+    }
+
     function getCurrentSpeed() {
-        const modeBase = selectedMode === "easy" ? 36 : (selectedMode === "medium" ? 54 : 74);
-        const levelStep = (level - 1) * 8;
-        return modeBase + levelStep;
+        const base = getBaseSpeed();
+        const levelBoost = (level - 1) * 16;
+        return base + levelBoost;
     }
 
     function updateHUD() {
         document.getElementById("hud-level").innerText = String(level);
         document.getElementById("hud-level-progress").innerText = `${levelCorrectCount} / ${WORDS_PER_LEVEL}`;
         document.getElementById("hud-tries").innerText = String(MAX_WRONG_PER_WORD - wrongAttemptsOnCurrentWord);
-        const speedMult = (getCurrentSpeed() / (selectedMode === "easy" ? 36 : (selectedMode === "medium" ? 54 : 74))).toFixed(1);
+        const speedMult = (getCurrentSpeed() / getBaseSpeed()).toFixed(1);
         document.getElementById("hud-total-speed").innerText = `${totalCorrectCount} | ${speedMult}x`;
     }
 
@@ -602,7 +618,8 @@
         if (levelCorrectCount >= WORDS_PER_LEVEL) {
             level++;
             levelCorrectCount = 0;
-            fb.innerText = `অভিনন্দন! ১০টি সঠিক শব্দ পূর্ণ হয়েছে—আপনি এখন ধাপ ${level}-এ! ওপর থেকে পড়ার গতি কিছুটা বেড়েছে।`;
+            const speedMult = (getCurrentSpeed() / getBaseSpeed()).toFixed(1);
+            fb.innerText = `অভিনন্দন! ১০টি সঠিক শব্দ পূর্ণ হয়েছে—আপনি এখন ধাপ ${level}-এ! ওপর থেকে পড়ার গতি বেড়ে ${speedMult}x হয়েছে।`;
         } else {
             fb.innerText = `ঠিক আছে! (${levelCorrectCount}/${WORDS_PER_LEVEL})`;
         }
