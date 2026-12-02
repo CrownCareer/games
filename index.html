@@ -37,7 +37,7 @@
             max-width: 100%;
             min-height: 100vh;
             margin: 0 auto;
-            padding: 18px 26px;
+            padding: 20px 28px;
             display: flex;
             flex-direction: column;
         }
@@ -45,7 +45,7 @@
             background: #fff;
             border-radius: 10px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            padding: 22px 24px;
+            padding: 24px 26px;
             margin-bottom: 14px;
             width: 100%;
         }
@@ -66,7 +66,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
         }
         .title {
@@ -143,7 +143,7 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
         }
         .hud-box {
             background: #f8fafc;
@@ -169,16 +169,16 @@
             color: var(--blue);
         }
 
-        /* ওপর থেকে পড়ার জায়গা ও নিচে লেখার বক্সের মাঝে Typing Master-এর মতো প্রশস্ত দূরত্ব */
+        /* ওপর থেকে পড়ার জায়গা ও নিচে লেখার বক্সের মাঝে আরও বেশি জায়গা ও দূরত্ব */
         .arena {
             position: relative;
             flex: 1;
-            min-height: 440px;
+            min-height: 520px;
             background: linear-gradient(180deg, #f8fbff 0%, #e9f1f8 100%);
             border: 2px solid var(--blue);
             border-radius: 10px;
             overflow: hidden;
-            margin-bottom: 28px;
+            margin-bottom: 44px;
         }
         .falling-word {
             position: absolute;
@@ -215,8 +215,8 @@
             background: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
-            padding: 18px 20px;
-            margin-top: 4px;
+            padding: 20px 22px;
+            margin-top: 8px;
         }
         .type-area {
             display: flex;
@@ -276,7 +276,7 @@
             .hud { grid-template-columns: 1fr 1fr; }
             .falling-word { font-size: 22px; padding: 8px 16px; }
             .wrap { padding: 12px; }
-            .arena { min-height: 360px; margin-bottom: 20px; }
+            .arena { min-height: 410px; margin-bottom: 30px; }
         }
     </style>
 </head>
@@ -286,11 +286,11 @@
     <!-- শুরু করার আগে ভাষা ও মোড নির্বাচন -->
     <div id="setup-screen" class="card">
         <div class="top-bar">
-            <span style="font-weight:bold; color:#475569;">লিখার সাথে সাথে অটো-চেক সক্রিয়</span>
+            <span style="font-weight:bold; color:#475569;">লিখার সাথে সাথে অটো-চেক ও ৩ বার ভুলের নিয়ম সক্রিয়</span>
             <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
         <h1 class="title">⌨️ টাইপিং মাস্টার — ওয়ার্ড ট্রেনার</h1>
-        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। লিখার সাথে সাথেই চেক হবে—ভুল বা সঠিক যাই হোক নিজে থেকেই কাজ করবে। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে। একটি শব্দে ৩ বার ভুল করলে নতুন করে শুরু করতে হবে।</p>
+        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। লিখার সাথে সাথেই চেক হবে—একটি শব্দে ৩ বার ভুল করতে পারবেন (৩ বার ভুল হলে নতুন করে শুরু করতে হবে)। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে।</p>
 
         <div class="setup-grid">
             <div class="option-group">
@@ -316,7 +316,7 @@
     <!-- মূল অনুশীলন স্ক্রিন -->
     <div id="game-screen" class="card hidden">
         <div class="top-bar">
-            <span style="font-weight:bold; color:var(--blue);">⚡ লিখার সাথে সাথে অটো-চেক চালু</span>
+            <span style="font-weight:bold; color:var(--blue);">⚡ লিখার সাথে সাথে অটো-চেক চালু • প্রতিটি শব্দে ৩ বার ভুল করার সুযোগ</span>
             <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
 
@@ -330,7 +330,7 @@
                 <span id="hud-level-progress" class="hud-val">0 / 10</span>
             </div>
             <div class="hud-box">
-                <span class="hud-label">এই শব্দে ভুল বাকি</span>
+                <span class="hud-label">এই শব্দে ভুল বাকি (মোট ৩ বার)</span>
                 <span id="hud-tries" class="hud-val lives-red">3</span>
             </div>
             <div class="hud-box">
@@ -346,11 +346,11 @@
 
         <div class="type-panel">
             <div class="type-area">
-                <input type="text" id="word-input" placeholder="লিখতে থাকুন—লিখার সাথে সাথেই অটো চেক হবে..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <input type="text" id="word-input" placeholder="লিখতে থাকুন—লিখার সাথে সাথেই অটো চেক হবে (এক শব্দে ৩ বার ভুল করা যাবে)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
                 <button type="button" class="btn btn-success" onclick="submitWord(true)">চেক</button>
             </div>
 
-            <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—লিখার সাথে সাথেই চেক হচ্ছে।</div>
+            <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—এই শব্দে ৩ বার ভুল করতে পারবেন।</div>
         </div>
     </div>
 
@@ -715,7 +715,7 @@
         document.getElementById("game-screen").classList.remove("hidden");
 
         document.getElementById("feedback").className = "feedback info";
-        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—লিখার সাথে সাথেই চেক হচ্ছে।";
+        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—এই শব্দে ৩ বার ভুল করতে পারবেন।";
 
         spawnWord();
         isRunning = true;
