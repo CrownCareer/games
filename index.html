@@ -172,7 +172,6 @@
             color: var(--blue);
         }
 
-        /* ঘেরা বক্স ছাড়া খোলা ট্র্যাক—বাকি জায়গা নিয়ে নিচে লেখার প্যানেলকে তলানিতে ঠেলে দেয় */
         .arena {
             position: relative;
             flex: 1;
@@ -209,7 +208,7 @@
             position: absolute;
             left: 12%;
             right: 12%;
-            bottom: 0;
+            bottom: 48px;
             height: 2px;
             background: var(--red);
             opacity: 0.45;
@@ -588,20 +587,23 @@
 
         const arena = document.getElementById("arena");
         const wordEl = document.getElementById("falling-word");
+        const lineEl = arena.querySelector(".bottom-line");
         const arenaHeight = arena.clientHeight;
         const wordHeight = wordEl.offsetHeight || 50;
+        const lineTop = lineEl ? lineEl.offsetTop : (arenaHeight - 48);
 
         fallY += getCurrentSpeed() * dt;
         wordEl.style.top = fallY + "px";
 
-        if (!isAdvancing && fallY + wordHeight >= arenaHeight - 6) {
-            if (!hasCrossedBottomLine) {
-                hasCrossedBottomLine = true;
-                const fb = document.getElementById("feedback");
-                fb.className = "feedback err";
-                fb.innerText = `"${currentWord}" শব্দটি নিচের দাগ পার হয়ে গেছে! এখন ভুল করলে ৩ বারের হিসাবে ধরা হবে (ভুল বাকি: ${MAX_WRONG_AFTER_LINE - wrongAttemptsAfterLine} বার)।`;
-            }
-            fallY = arenaHeight - wordHeight - 6;
+        if (!isAdvancing && !hasCrossedBottomLine && fallY + wordHeight >= lineTop) {
+            hasCrossedBottomLine = true;
+            const fb = document.getElementById("feedback");
+            fb.className = "feedback err";
+            fb.innerText = `"${currentWord}" শব্দটি নিচের দাগ পার হয়ে গেছে! এখন ভুল করলে ৩ বারের হিসাবে ধরা হবে (ভুল বাকি: ${MAX_WRONG_AFTER_LINE - wrongAttemptsAfterLine} বার)।`;
+        }
+
+        if (!isAdvancing && fallY >= arenaHeight) {
+            fallY = 6;
             wordEl.style.top = fallY + "px";
         }
 
