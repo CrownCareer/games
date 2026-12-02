@@ -290,11 +290,11 @@
     <!-- শুরু করার আগে ভাষা ও মোড নির্বাচন -->
     <div id="setup-screen" class="card">
         <div class="top-bar">
-            <span style="font-weight:bold; color:#475569;">দাগ পার হলে বা ভুল লিখলে ৩ থেকে ১ করে কমবে</span>
+            <span style="font-weight:bold; color:#475569;">লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না; দাগ পার হলে প্রতি ভুলে ৩ থেকে ১ কমবে</span>
             <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
         <h1 class="title">⌨️ টাইপিং মাস্টার — ওয়ার্ড ট্রেনার</h1>
-        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। শব্দ নিচের লাল দাগ পার হলে ১ বার ভুল কমবে, আবার লিখলে এবং সঠিক না হলেও ১ বার ভুল কমবে—মোট ৩ বার ভুল হলে নতুন করে শুরু করতে হবে। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে।</p>
+        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। শব্দ নিচের লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না; দাগ পার হলে লিখতে না পারলে বা ভুল লিখলে ৩ থেকে ১ করে কমবে—৩ বার ভুল হলে নতুন করে শুরু করতে হবে। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে।</p>
 
         <div class="setup-grid">
             <div class="option-group">
@@ -320,7 +320,7 @@
     <!-- মূল অনুশীলন স্ক্রিন -->
     <div id="game-screen" class="card hidden">
         <div class="top-bar">
-            <span style="font-weight:bold; color:var(--blue);">⚡ লিখার সাথে সাথে অটো-চেক চালু • প্রতি ভুলে ৩ থেকে ১ করে কমবে</span>
+            <span style="font-weight:bold; color:var(--blue);">⚡ লিখার সাথে সাথে অটো-চেক চালু • লাল দাগ পার হলে ভুল ধরবে</span>
             <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
 
@@ -350,11 +350,11 @@
 
         <div class="type-panel">
             <div class="type-area">
-                <input type="text" id="word-input" placeholder="লিখতে থাকুন—দাগ পার হলে বা ভুল লিখলে ৩ থেকে ১ করে কমবে..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <input type="text" id="word-input" placeholder="লিখতে থাকুন—লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
                 <button type="button" class="btn btn-success" onclick="submitWord(true)">চেক</button>
             </div>
 
-            <div id="feedback" class="feedback info">শুরু হয়েছে! দাগ পার হলে বা ভুল লিখলে প্রতিবার ৩ থেকে ১ করে কমবে।</div>
+            <div id="feedback" class="feedback info">শুরু হয়েছে! লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না।</div>
         </div>
     </div>
 
@@ -409,6 +409,7 @@
     let lastTimestamp = null;
     let isRunning = false;
     let isAdvancing = false;
+    let hasCrossedLine = false;
     let linePenaltyCountedForWord = false;
     let lastWrongValue = "";
 
@@ -543,6 +544,7 @@
 
     function spawnWord() {
         currentWord = generateNextWord();
+        hasCrossedLine = false;
         linePenaltyCountedForWord = false;
         lastWrongValue = "";
         fallY = 6;
@@ -563,6 +565,7 @@
     function triggerRestart(reasonText) {
         isRunning = false;
         isAdvancing = false;
+        hasCrossedLine = false;
         linePenaltyCountedForWord = false;
         lastWrongValue = "";
         if (animFrameId) {
@@ -580,7 +583,7 @@
     }
 
     function deductMistake(message) {
-        if (isAdvancing || !isRunning) return;
+        if (isAdvancing || !isRunning || !hasCrossedLine) return;
 
         remainingMistakes -= 1;
         if (remainingMistakes < 0) remainingMistakes = 0;
@@ -618,10 +621,13 @@
         fallY += getCurrentSpeed() * dt;
         wordEl.style.top = fallY + "px";
 
-        if (!isAdvancing && !linePenaltyCountedForWord && fallY + wordHeight >= lineTop) {
-            linePenaltyCountedForWord = true;
-            deductMistake(`"${currentWord}" শব্দটি নিচের লাল দাগ পার হয়ে গেছে!`);
-            if (!isRunning) return;
+        if (!isAdvancing && fallY + wordHeight >= lineTop) {
+            hasCrossedLine = true;
+            if (!linePenaltyCountedForWord) {
+                linePenaltyCountedForWord = true;
+                deductMistake(`"${currentWord}" শব্দটি নিচের লাল দাগ পার হয়ে গেছে!`);
+                if (!isRunning) return;
+            }
         }
 
         if (!isAdvancing && fallY >= arenaHeight) {
@@ -659,7 +665,7 @@
         const typed = inputEl.value.normalize("NFC");
         if (typed === currentWord || typed.trim() === currentWord) {
             handleCorrectWord();
-        } else if (isManualCheck) {
+        } else if (isManualCheck && hasCrossedLine) {
             deductMistake(`লিখা সঠিক নয়!`);
         }
     }
@@ -678,6 +684,11 @@
         if (currentVal === currentWord || currentVal.trim() === currentWord) {
             lastWrongValue = "";
             handleCorrectWord();
+            return;
+        }
+
+        if (!hasCrossedLine) {
+            this.classList.remove("input-error");
             return;
         }
 
@@ -708,6 +719,7 @@
         levelCorrectCount = 0;
         totalCorrectCount = 0;
         remainingMistakes = MAX_MISTAKES;
+        hasCrossedLine = false;
         linePenaltyCountedForWord = false;
         lastWrongValue = "";
         lastTimestamp = null;
@@ -720,7 +732,7 @@
         document.getElementById("game-screen").classList.remove("hidden");
 
         document.getElementById("feedback").className = "feedback info";
-        document.getElementById("feedback").innerText = "শুরু হয়েছে! দাগ পার হলে বা ভুল লিখলে প্রতিবার ৩ থেকে ১ করে কমবে।";
+        document.getElementById("feedback").innerText = "শুরু হয়েছে! লাল দাগ পার না হওয়া পর্যন্ত ভুল ধরবে না।";
 
         spawnWord();
         isRunning = true;
@@ -734,6 +746,7 @@
     function backToSetup() {
         isRunning = false;
         isAdvancing = false;
+        hasCrossedLine = false;
         linePenaltyCountedForWord = false;
         lastWrongValue = "";
         if (animFrameId) {
