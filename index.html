@@ -20,28 +20,54 @@
         html, body {
             margin: 0;
             padding: 0;
+            width: 100%;
             min-height: 100vh;
             font-family: 'Segoe UI', 'Nirmala UI', Arial, sans-serif;
             background: var(--bg);
             color: var(--dark);
         }
+        body:fullscreen,
+        body:-webkit-full-screen {
+            background: var(--bg);
+            padding: 0;
+            margin: 0;
+        }
         .wrap {
-            max-width: 920px;
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
             margin: 0 auto;
-            padding: 20px;
+            padding: 18px 24px;
+            display: flex;
+            flex-direction: column;
         }
         .card {
             background: #fff;
             border-radius: 10px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
             padding: 24px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
+            width: 100%;
+        }
+        #game-screen.card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0;
         }
         .hidden {
             display: none !important;
         }
         h1, h2, h3, p {
             margin-top: 0;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
         }
         .title {
             text-align: center;
@@ -59,6 +85,9 @@
             grid-template-columns: 1fr 1fr;
             gap: 18px;
             margin-bottom: 22px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
         }
         .option-group label {
             display: block;
@@ -78,8 +107,8 @@
         .btn {
             border: none;
             border-radius: 6px;
-            padding: 12px 24px;
-            font-size: 16px;
+            padding: 11px 20px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
             font-family: inherit;
@@ -88,6 +117,9 @@
             background: var(--blue);
             color: #fff;
             width: 100%;
+            max-width: 900px;
+            display: block;
+            margin: 0 auto;
         }
         .btn-success {
             background: var(--green);
@@ -96,6 +128,12 @@
         .btn-secondary {
             background: #64748b;
             color: #fff;
+        }
+        .btn-fs {
+            background: var(--teal);
+            color: #fff;
+            padding: 8px 14px;
+            font-size: 13px;
         }
         .btn:hover {
             opacity: 0.94;
@@ -133,7 +171,8 @@
 
         .arena {
             position: relative;
-            height: 330px;
+            flex: 1;
+            min-height: 360px;
             background: linear-gradient(180deg, #f8fbff 0%, #eef4fa 100%);
             border: 2px solid var(--blue);
             border-radius: 10px;
@@ -223,16 +262,21 @@
             .setup-grid { grid-template-columns: 1fr; }
             .hud { grid-template-columns: 1fr 1fr; }
             .falling-word { font-size: 22px; padding: 8px 16px; }
+            .wrap { padding: 12px; }
         }
     </style>
 </head>
 <body>
-<div class="wrap">
+<div id="app-root" class="wrap">
 
     <!-- শুরু করার আগে ভাষা ও মোড নির্বাচন -->
     <div id="setup-screen" class="card">
+        <div class="top-bar">
+            <span style="font-weight:bold; color:#475569;">অটো-চেক সক্রিয়</span>
+            <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
+        </div>
         <h1 class="title">⌨️ টাইপিং মাস্টার — ওয়ার্ড ট্রেনার</h1>
-        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে। একটি শব্দে ৩ বার ভুল করলে নতুন করে শুরু করতে হবে।</p>
+        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। শব্দ মিললে নিজে থেকেই পরের শব্দে যাবে; প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে। একটি শব্দে ৩ বার ভুল করলে নতুন করে শুরু করতে হবে।</p>
 
         <div class="setup-grid">
             <div class="option-group">
@@ -252,11 +296,16 @@
             </div>
         </div>
 
-        <button class="btn btn-primary" onclick="startTraining()">শুরু করুন</button>
+        <button type="button" class="btn btn-primary" onclick="startTraining()">শুরু করুন</button>
     </div>
 
     <!-- মূল অনুশীলন স্ক্রিন -->
     <div id="game-screen" class="card hidden">
+        <div class="top-bar">
+            <span style="font-weight:bold; color:var(--blue);">⚡ অটো-চেক চালু: সঠিক শব্দ লিখলেই নিজে থেকে এগোবে</span>
+            <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
+        </div>
+
         <div class="hud">
             <div class="hud-box">
                 <span class="hud-label">ধাপ (Level)</span>
@@ -282,11 +331,11 @@
         </div>
 
         <div class="type-area">
-            <input type="text" id="word-input" placeholder="ওপরের শব্দটি দেখে টাইপ করে Enter চাপুন..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-            <button class="btn btn-success" onclick="submitWord()">চেক</button>
+            <input type="text" id="word-input" placeholder="ওপরের শব্দটি দেখে টাইপ করুন (সঠিক হলে নিজে থেকেই চেক হবে)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <button type="button" class="btn btn-success" onclick="submitWord(true)">চেক</button>
         </div>
 
-        <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—সঠিক শব্দ লিখে Enter চাপুন।</div>
+        <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—সঠিক শব্দ টাইপ করুন।</div>
     </div>
 
     <!-- রিস্টার্ট / নতুন করে শুরু করার স্ক্রিন -->
@@ -301,8 +350,9 @@
         </div>
 
         <div class="action-row">
-            <button class="btn btn-primary" style="width: auto;" onclick="restartSameSetup()">নতুন করে শুরু করুন</button>
-            <button class="btn btn-secondary" onclick="backToSetup()">ভাষা / মোড পরিবর্তন</button>
+            <button type="button" class="btn btn-primary" style="width: auto;" onclick="restartSameSetup()">নতুন করে শুরু করুন</button>
+            <button type="button" class="btn btn-secondary" onclick="backToSetup()">ভাষা / মোড পরিবর্তন</button>
+            <button type="button" class="btn btn-fs" onclick="toggleFullscreen()">⛶ ফুল স্ক্রিন</button>
         </div>
     </div>
 
@@ -320,7 +370,6 @@
     const EN_VOWELS = ["a", "e", "i", "o", "u"];
     const EN_CONSONANTS_ALL = ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "q", "r", "s", "t", "v", "w", "x", "y", "z"];
     const EN_BLENDS = ["bl", "br", "ch", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "ph", "pl", "pr", "sc", "sh", "sk", "sl", "sm", "sn", "sp", "st", "sw", "th", "tr", "tw", "wh", "wr"];
-    const EN_ENDINGS = ["ing", "ed", "er", "est", "tion", "ment", "ness", "ly", "ight", "ound", "alk"];
     const EN_EXTREME_CLUSTERS = ["sch", "str", "spr", "scr", "thr", "phr", "spl", "squ", "cht", "nth", "rph", "xtr", "tch", "dge"];
     const EN_EXTREME_SUFFIXES = ["iousness", "istically", "ativeness", "ification", "elessness", "ospherical", "chronically", "morphically", "quentiality", "psychosis"];
 
@@ -339,6 +388,28 @@
     let animFrameId = null;
     let lastTimestamp = null;
     let isRunning = false;
+    let isAdvancing = false;
+
+    function enterFullscreen() {
+        const target = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (target.requestFullscreen) {
+                target.requestFullscreen().catch(() => {});
+            } else if (target.webkitRequestFullscreen) {
+                target.webkitRequestFullscreen();
+            }
+        }
+    }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            enterFullscreen();
+        } else if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        }
+    }
 
     function randItem(arr) {
         return arr[Math.floor(Math.random() * arr.length)];
@@ -378,7 +449,6 @@
             return word.normalize("NFC");
         }
 
-        // সবচেয়ে হার্ড (hardest) — জটিল যুক্তাক্ষর, রেফ, য-ফলা, র-ফলা ও দীর্ঘ কার-শৃঙ্খল
         const blockCount = randInt(3, 4);
         let word = "";
         for (let i = 0; i < blockCount; i++) {
@@ -415,7 +485,6 @@
             return blend + v1 + c1 + suffix;
         }
 
-        // সবচেয়ে হার্ড (hardest) — দীর্ঘ, জটিল কনসোনেন্ট গুচ্ছ ও ভারী সাফিক্স-যুক্ত শব্দ
         const c1 = randItem(EN_EXTREME_CLUSTERS);
         const v1 = randItem(EN_VOWELS);
         const c2 = randItem(EN_EXTREME_CLUSTERS);
@@ -450,6 +519,8 @@
         currentWord = generateNextWord();
         wrongAttemptsOnCurrentWord = 0;
         fallY = 6;
+        isAdvancing = false;
+
         const wordEl = document.getElementById("falling-word");
         wordEl.classList.remove("wrong-shake");
         wordEl.innerText = currentWord;
@@ -463,6 +534,7 @@
 
     function triggerRestart(reasonText) {
         isRunning = false;
+        isAdvancing = false;
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
@@ -491,7 +563,7 @@
         fallY += getCurrentSpeed() * dt;
         wordEl.style.top = fallY + "px";
 
-        if (fallY + wordHeight >= arenaHeight - 6) {
+        if (!isAdvancing && fallY + wordHeight >= arenaHeight - 6) {
             wrongAttemptsOnCurrentWord++;
             updateHUD();
             if (wrongAttemptsOnCurrentWord >= MAX_WRONG_PER_WORD) {
@@ -510,54 +582,76 @@
         animFrameId = requestAnimationFrame(stepFall);
     }
 
-    function submitWord() {
-        if (!isRunning) return;
+    function handleCorrectWord() {
+        if (isAdvancing) return;
+        isAdvancing = true;
+
+        totalCorrectCount++;
+        levelCorrectCount++;
+        const fb = document.getElementById("feedback");
+        fb.className = "feedback ok";
+
+        if (levelCorrectCount >= WORDS_PER_LEVEL) {
+            level++;
+            levelCorrectCount = 0;
+            fb.innerText = `অভিনন্দন! ১০টি সঠিক শব্দ পূর্ণ হয়েছে—আপনি এখন ধাপ ${level}-এ! ওপর থেকে পড়ার গতি কিছুটা বেড়েছে।`;
+        } else {
+            fb.innerText = `ঠিক আছে! (${levelCorrectCount}/${WORDS_PER_LEVEL})`;
+        }
+        spawnWord();
+    }
+
+    function submitWord(isManualCheck = false) {
+        if (!isRunning || isAdvancing) return;
         const inputEl = document.getElementById("word-input");
-        const typed = inputEl.value.trim().normalize("NFC");
+        const typed = inputEl.value.normalize("NFC");
         const fb = document.getElementById("feedback");
 
-        if (!typed) {
+        if (typed === currentWord) {
+            handleCorrectWord();
+            return;
+        }
+
+        if (!isManualCheck) {
+            return;
+        }
+
+        if (!typed.trim()) {
             fb.className = "feedback info";
             fb.innerText = "আগে শব্দটি টাইপ করুন।";
             return;
         }
 
-        if (typed === currentWord) {
-            totalCorrectCount++;
-            levelCorrectCount++;
-            fb.className = "feedback ok";
+        wrongAttemptsOnCurrentWord++;
+        updateHUD();
+        const wordEl = document.getElementById("falling-word");
+        wordEl.classList.add("wrong-shake");
+        setTimeout(() => wordEl.classList.remove("wrong-shake"), 300);
 
-            if (levelCorrectCount >= WORDS_PER_LEVEL) {
-                level++;
-                levelCorrectCount = 0;
-                fb.innerText = `অভিনন্দন! ১০টি সঠিক শব্দ পূর্ণ হয়েছে—আপনি এখন ধাপ ${level}-এ! ওপর থেকে পড়ার গতি কিছুটা বেড়েছে।`;
-            } else {
-                fb.innerText = `ঠিক আছে! (${levelCorrectCount}/${WORDS_PER_LEVEL})`;
-            }
-            spawnWord();
-        } else {
-            wrongAttemptsOnCurrentWord++;
-            updateHUD();
-            const wordEl = document.getElementById("falling-word");
-            wordEl.classList.add("wrong-shake");
-            setTimeout(() => wordEl.classList.remove("wrong-shake"), 300);
-
-            if (wrongAttemptsOnCurrentWord >= MAX_WRONG_PER_WORD) {
-                triggerRestart(`"${currentWord}" শব্দে ৩ বার ভুল করেছেন। তাই নতুন করে শুরু করতে হবে।`);
-                return;
-            }
-
-            fb.className = "feedback err";
-            fb.innerText = `ভুল হয়েছে! এই শব্দে আর ${MAX_WRONG_PER_WORD - wrongAttemptsOnCurrentWord} বার ভুল করতে পারবেন।`;
-            inputEl.value = "";
-            inputEl.focus();
+        if (wrongAttemptsOnCurrentWord >= MAX_WRONG_PER_WORD) {
+            triggerRestart(`"${currentWord}" শব্দে ৩ বার ভুল করেছেন। তাই নতুন করে শুরু করতে হবে।`);
+            return;
         }
+
+        fb.className = "feedback err";
+        fb.innerText = `ভুল হয়েছে! এই শব্দে আর ${MAX_WRONG_PER_WORD - wrongAttemptsOnCurrentWord} বার ভুল করতে পারবেন।`;
+        inputEl.value = "";
+        inputEl.focus();
     }
 
-    document.getElementById("word-input").addEventListener("keydown", function (e) {
+    const wordInputEl = document.getElementById("word-input");
+    wordInputEl.addEventListener("input", function () {
+        if (!isRunning || isAdvancing) return;
+        const currentVal = this.value.normalize("NFC");
+        if (currentVal === currentWord || currentVal.trim() === currentWord) {
+            handleCorrectWord();
+        }
+    });
+
+    wordInputEl.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
             e.preventDefault();
-            submitWord();
+            submitWord(true);
         }
     });
 
@@ -570,13 +664,16 @@
         totalCorrectCount = 0;
         wrongAttemptsOnCurrentWord = 0;
         lastTimestamp = null;
+        isAdvancing = false;
+
+        enterFullscreen();
 
         document.getElementById("setup-screen").classList.add("hidden");
         document.getElementById("gameover-screen").classList.add("hidden");
         document.getElementById("game-screen").classList.remove("hidden");
 
         document.getElementById("feedback").className = "feedback info";
-        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—সঠিক শব্দ লিখে Enter চাপুন।";
+        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—সঠিক শব্দ টাইপ করলেই অটো চেক হবে।";
 
         spawnWord();
         isRunning = true;
@@ -589,6 +686,7 @@
 
     function backToSetup() {
         isRunning = false;
+        isAdvancing = false;
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
