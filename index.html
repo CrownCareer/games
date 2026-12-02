@@ -411,7 +411,7 @@
     let isAdvancing = false;
     let hasCrossedLine = false;
     let linePenaltyCountedForWord = false;
-    let lastWrongValue = "";
+    let prevInputLen = 0;
 
     function enterFullscreen() {
         const target = document.documentElement;
@@ -546,7 +546,7 @@
         currentWord = generateNextWord();
         hasCrossedLine = false;
         linePenaltyCountedForWord = false;
-        lastWrongValue = "";
+        prevInputLen = 0;
         fallY = 6;
         isAdvancing = false;
 
@@ -567,7 +567,7 @@
         isAdvancing = false;
         hasCrossedLine = false;
         linePenaltyCountedForWord = false;
-        lastWrongValue = "";
+        prevInputLen = 0;
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
@@ -632,6 +632,7 @@
 
         if (!isAdvancing && fallY >= arenaHeight) {
             fallY = 6;
+            hasCrossedLine = false;
             linePenaltyCountedForWord = false;
             wordEl.style.top = fallY + "px";
         }
@@ -674,20 +675,30 @@
     wordInputEl.addEventListener("input", function () {
         if (!isRunning || isAdvancing) return;
         const currentVal = this.value.normalize("NFC");
+        const newLen = currentVal.length;
 
         if (!currentVal) {
-            lastWrongValue = "";
+            prevInputLen = 0;
             this.classList.remove("input-error");
             return;
         }
 
         if (currentVal === currentWord || currentVal.trim() === currentWord) {
-            lastWrongValue = "";
+            prevInputLen = newLen;
             handleCorrectWord();
             return;
         }
 
         if (!hasCrossedLine) {
+            prevInputLen = newLen;
+            this.classList.remove("input-error");
+            return;
+        }
+
+        const isAddingChars = newLen > prevInputLen;
+        prevInputLen = newLen;
+
+        if (!isAddingChars) {
             this.classList.remove("input-error");
             return;
         }
@@ -696,10 +707,8 @@
         const isPrefixMatch = targetNorm.startsWith(currentVal);
 
         if (isPrefixMatch) {
-            lastWrongValue = "";
             this.classList.remove("input-error");
-        } else if (currentVal !== lastWrongValue) {
-            lastWrongValue = currentVal;
+        } else {
             deductMistake(`লিখা সঠিক নয়!`);
         }
     });
@@ -721,7 +730,7 @@
         remainingMistakes = MAX_MISTAKES;
         hasCrossedLine = false;
         linePenaltyCountedForWord = false;
-        lastWrongValue = "";
+        prevInputLen = 0;
         lastTimestamp = null;
         isAdvancing = false;
 
@@ -748,7 +757,7 @@
         isAdvancing = false;
         hasCrossedLine = false;
         linePenaltyCountedForWord = false;
-        lastWrongValue = "";
+        prevInputLen = 0;
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
