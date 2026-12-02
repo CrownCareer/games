@@ -1,404 +1,601 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <title>Official Typing Exam System - Final</title>
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Typing Master - Falling Words Trainer</title>
     <style>
-        :root { --blue: #0056b3; --green: #28a745; --red: #dc3545; --bg: #f4f7f6; --teal: #17a2b8; }
-        html, body { height: 100%; margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); overflow-x: hidden; }
-        .container { display: flex; flex-direction: column; min-height: 100vh; padding: 20px; box-sizing: border-box; }
-        .box { background: #fff; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 10px; }
-        .hidden { display: none !important; }
-        
-        .auth-card { max-width: 400px; margin: 50px auto; text-align: center; border-top: 5px solid var(--blue); }
-        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
-        .btn-main { background: var(--blue); color: white; padding: 12px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-weight: bold; }
-        
-        .result-header { color: #004085; text-align: center; font-size: 24px; margin-bottom: 20px; font-weight: bold; border-bottom: 2px solid #eee; padding-bottom: 10px;}
-        .result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
-        .card { padding: 12px; border: 1px solid #ddd; background: #fff; border-radius: 8px; font-size: 14px; }
-        .card h4 { margin: -12px -12px 10px -12px; padding: 10px; font-size: 15px; border-radius: 8px 8px 0 0; border-bottom: 1px solid #eee; }
-        .c-green h4 { color: #28a745; background: #f8fff9; }
-        .c-orange h4 { color: #d35400; background: #fffaf0; }
-        .c-red h4 { color: #dc3545; background: #fff5f5; }
-        .card p { margin: 10px 0; display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding-bottom: 5px;}
-        .status-banner { background: var(--teal); color: white; text-align: center; padding: 15px; border-radius: 8px; font-size: 22px; font-weight: bold; margin: 20px 0; display: flex; justify-content: center; align-items: center; gap: 20px;}
-        .status-tag { background: white; color: var(--green); padding: 5px 25px; border-radius: 5px; }
+        :root {
+            --blue: #0056b3;
+            --green: #28a745;
+            --red: #dc3545;
+            --amber: #e67e22;
+            --teal: #17a2b8;
+            --bg: #f4f7f6;
+            --dark: #1e293b;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Nirmala UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+        }
+        .wrap {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+        .title {
+            text-align: center;
+            color: var(--blue);
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .option-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+            font-family: inherit;
+        }
+        .btn {
+            border: none;
+            border-radius: 6px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+            width: 100%;
+        }
+        .btn-success {
+            background: var(--green);
+            color: #fff;
+        }
+        .btn-secondary {
+            background: #64748b;
+            color: #fff;
+        }
+        .btn:hover {
+            opacity: 0.94;
+        }
 
-        #passage-stable { font-size: 24px; line-height: 1.8; height: 280px; overflow-y: auto; text-align: justify; user-select: none; margin-bottom: 20px; }
-        .input-box { border: 2px solid var(--blue); border-radius: 8px; padding: 15px; background: #fff; margin-top: 10px; }
-        textarea { width: 100%; height: 110px; font-size: 20px; border: none; outline: none; resize: none; font-family: inherit; }
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .hud-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+        .hud-label {
+            font-size: 12px;
+            color: #64748b;
+            display: block;
+        }
+        .hud-val {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        .lives-red {
+            color: var(--red);
+        }
+        .level-blue {
+            color: var(--blue);
+        }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        .error-highlight { background-color: #ffcccc; color: #cc0000; text-decoration: underline; padding: 1px 4px; border-radius: 3px; }
-        .correct-word { color: #155724; }
-        .expiry-edit { width: 130px !important; padding: 5px !important; margin: 0 !important; font-size: 11px; }
+        .arena {
+            position: relative;
+            height: 330px;
+            background: linear-gradient(180deg, #f8fbff 0%, #eef4fa 100%);
+            border: 2px solid var(--blue);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .falling-word {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 0;
+            background: #fff;
+            border: 2px solid var(--teal);
+            color: var(--dark);
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            user-select: none;
+        }
+        .falling-word.wrong-shake {
+            border-color: var(--red);
+            background: #fff5f5;
+            color: var(--red);
+        }
+        .bottom-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: var(--red);
+            opacity: 0.55;
+        }
 
-        @media (max-width: 768px) {
-            .result-grid { grid-template-columns: 1fr; }
+        .type-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        #word-input {
+            flex: 1;
+            padding: 14px 16px;
+            font-size: 22px;
+            border: 2px solid var(--blue);
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+        }
+        .feedback {
+            min-height: 26px;
+            margin-top: 10px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .ok { color: var(--green); }
+        .err { color: var(--red); }
+        .info { color: var(--blue); }
+
+        .gameover-box {
+            text-align: center;
+        }
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+        .stat-pill {
+            background: #f1f5f9;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .action-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 650px) {
+            .setup-grid { grid-template-columns: 1fr; }
+            .hud { grid-template-columns: 1fr 1fr; }
+            .falling-word { font-size: 22px; padding: 8px 16px; }
         }
     </style>
 </head>
 <body>
+<div class="wrap">
 
-<div class="container">
-    <div id="page-login" class="box auth-card">
-        <h2 style="color: var(--blue);">লগইন করুন</h2>
-        <input type="text" id="login-user" placeholder="Gmail (ইউজারনেম)">
-        <input type="password" id="login-pass" placeholder="পাসওয়ার্ড">
-        <button class="btn-main" onclick="doLogin()">লগইন</button>
-        <p><a href="#" onclick="showPage('page-recover')">পাসওয়ার্ড ভুলে গেছেন?</a></p>
-        <p>অ্যাকাউন্ট নেই? <a href="#" onclick="showPage('page-signup')">রেজিস্ট্রেশন করুন</a></p>
-        <hr><button onclick="showPage('page-admin-auth')" style="background:none; border:none; color:silver; cursor:pointer; font-size:10px;">Admin</button>
-    </div>
+    <!-- শুরু করার আগে ভাষা ও মোড নির্বাচন -->
+    <div id="setup-screen" class="card">
+        <h1 class="title">⌨️ টাইপিং মাস্টার — ওয়ার্ড ট্রেনার</h1>
+        <p class="subtitle">শুরু করার আগে ভাষা এবং মোড সিলেক্ট করুন। প্রতি ১০টি সঠিক শব্দে ধাপ বাড়বে এবং ওপর থেকে পড়ার গতি কিছুটা বৃদ্ধি পাবে। একটি শব্দে ৩ বার ভুল করলে নতুন করে শুরু করতে হবে।</p>
 
-    <div id="page-recover" class="box auth-card hidden">
-        <h2 style="color: var(--blue);">পাসওয়ার্ড উদ্ধার</h2>
-        <input type="text" id="recover-email" placeholder="আপনার নিবন্ধিত Gmail দিন">
-        <button class="btn-main" onclick="doRecover()">পাসওয়ার্ড দেখুন</button>
-        <button onclick="showPage('page-login')" style="margin-top:10px; border:none; background:none; color:gray; cursor:pointer;">লগইন পেজে ফিরুন</button>
-    </div>
-
-    <div id="page-signup" class="box auth-card hidden">
-        <h2 style="color: var(--green);">রেজিস্ট্রেশন</h2>
-        <div id="sign-inputs">
-            <input type="text" id="sign-name" placeholder="আপনার নাম">
-            <input type="text" id="sign-user" placeholder="Gmail (English Only)">
-            <input type="password" id="sign-pass" placeholder="পাসওয়ার্ড (নূন্যতম ৬ অক্ষর)">
-            <button class="btn-main" id="send-code-btn" style="background: var(--green);" onclick="doSignup()">ভেরিফিকেশন কোড পাঠান</button>
-        </div>
-        <div id="verify-div" class="hidden">
-            <p style="font-size:12px; color:var(--blue);">আপনার জিমেইলে ৪ ডিজিটের কোড পাঠানো হয়েছে।</p>
-            <input type="text" id="verify-code" placeholder="৪ ডিজিটের কোডটি দিন">
-            <button class="btn-main" style="background: var(--teal);" onclick="verifyAndFinish()">ভেরিফাই ও সাইন আপ</button>
-        </div>
-        <p><a href="#" onclick="showPage('page-login')">লগইন করুন</a></p>
-    </div>
-
-    <div id="page-admin-auth" class="box auth-card hidden">
-        <h2 style="color: var(--blue);">Admin Login</h2>
-        <input type="password" id="admin-entry-pass" placeholder="এডমিন পাসওয়ার্ড দিন">
-        <button class="btn-main" onclick="checkAdminAccess()">প্রবেশ করুন</button>
-        <button onclick="showPage('page-login')" style="margin-top:10px; background:none; border:none; color:gray; cursor:pointer;">ফিরে যান</button>
-    </div>
-
-    <div id="page-exam" class="hidden">
-        <div class="box" style="display: flex; justify-content: space-between; align-items: center;">
-            <div>👤 নাম: <b><span id="display-name"></span></b></div>
-            <div style="color: var(--red); font-size: 20px; font-weight: bold;">সময়: <span id="timer">00:00</span></div>
-        </div>
-        <div id="passage-stable" class="box"><div id="p-text"></div></div>
-        <div class="input-box"><textarea id="t-input" placeholder="টাইপ করুন..." oninput="startCount()" onpaste="return false;"></textarea></div>
-        <div style="text-align: right; margin-top: 15px;"><button class="btn-main" style="width: auto; background: var(--green); padding: 10px 40px;" onclick="finishExam()">Go to Finish</button></div>
-    </div>
-
-    <div id="page-result" class="box hidden">
-        <div class="result-header">🔍 টাইপিং ফলাফল ও বিস্তারিত</div>
-        <div class="result-grid">
-            <div class="card c-green">
-                <h4>তারিখ, ভাষা, সময়</h4>
-                <p><span>🗓️ তারিখ:</span> <span id="r-date"></span></p>
-                <p><span>👤 ভাষা:</span> <span id="r-lang">--</span></p>
-                <p><span>⏱️ মোট সময়:</span> <span id="r-total-time-label"></span></p>
-                <p><span>⏳ ব্যয়িত সময়:</span> <span id="r-time-taken"></span></p>
+        <div class="setup-grid">
+            <div class="option-group">
+                <label for="lang-select">ভাষা (Language)</label>
+                <select id="lang-select">
+                    <option value="bn">বাংলা (Bangla)</option>
+                    <option value="en">ইংরেজি (English)</option>
+                </select>
             </div>
-            <div class="card c-orange">
-                <h4>দক্ষতা, গতি, গণনা</h4>
-                <p><span>🚀 WPM:</span> <b id="r-wpm"></b></p>
-                <p><span>🎯 Accuracy:</span> <b id="r-acc"></b></p>
-                <p><span>⌨️ সঠিক শব্দ (5 Stroke):</span> <span id="r-words"></span></p>
-                <p style="border:none; color:gray; font-size:11px;">ƒ গণনা: নির্ভুল স্ট্রোক (5 Stroke = 1 Word)</p>
-            </div>
-            <div class="card c-red">
-                <h4>বিশ্লেষণ</h4>
-                <p><span>📊 Character:</span> <span id="r-char"></span></p>
-                <p><span>✅ সঠিক Character:</span> <span id="r-cor"></span></p>
-                <p><span>❌ ভুল শব্দ:</span> <span id="r-wrong"></span></p>
-                <p><span>📉 ভুলের হার:</span> <span id="r-err"></span></p>
+            <div class="option-group">
+                <label for="mode-select">মোড (Mode)</label>
+                <select id="mode-select">
+                    <option value="easy">ইজি (Easy)</option>
+                    <option value="medium">মিডিয়াম (Medium)</option>
+                    <option value="hardest">সবচেয়ে হার্ড (Hardest)</option>
+                </select>
             </div>
         </div>
-        <div class="status-banner">🌟 ফলাফল: <div class="status-tag" id="r-status">--</div></div>
-        <div style="margin-top:20px;">
-            <div style="font-weight:bold; margin-bottom:5px;">Writing Part (আপনার অংশ):</div>
-            <div id="user-compare-text" style="padding:15px; border:1px solid #ddd; background:#f9f9f9; line-height:1.8; font-size:18px; border-radius:5px; margin-bottom:15px;"></div>
-            <div style="font-weight:bold; margin-bottom:5px;">Main Passage (মূল অনুচ্ছেদ):</div>
-            <div id="original-text-result" style="padding:15px; border:1px solid #ddd; background:#fff; line-height:1.8; font-size:18px; border-radius:5px; color:#444;"></div>
-        </div>
-        <center><button class="btn-main" style="width: 200px; margin-top:20px;" onclick="resetForNewExam()">আবার চেষ্টা করুন</button></center>
+
+        <button class="btn btn-primary" onclick="startTraining()">শুরু করুন</button>
     </div>
 
-    <div id="page-admin" class="box hidden">
-        <h2 style="color:var(--blue)">Admin Panel</h2>
-        <div class="box">
-            <h4>সেটিংস ও প্যাসেজ:</h4>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div>
-                    <label>পরীক্ষার সময়:</label>
-                    <select id="adm-time">
-                        <option value="300">৫ মিনিট</option>
-                        <option value="600">১০ মিনিট</option>
-                    </select>
-                </div>
-                <div>
-                    <label>পাস করার WPM (নূন্যতম):</label>
-                    <input type="number" id="adm-min-wpm" placeholder="উদা: ২০">
-                </div>
+    <!-- মূল অনুশীলন স্ক্রিন -->
+    <div id="game-screen" class="card hidden">
+        <div class="hud">
+            <div class="hud-box">
+                <span class="hud-label">ধাপ (Level)</span>
+                <span id="hud-level" class="hud-val level-blue">1</span>
             </div>
-            <label>প্যাসেজ এডিট:</label>
-            <textarea id="adm-text" style="height: 100px; width:100%; border:1px solid #ddd;"></textarea><br>
-            <button class="btn-main" style="width: auto;" onclick="saveAdminSettings()">Save All Settings</button>
+            <div class="hud-box">
+                <span class="hud-label">ধাপের সঠিক শব্দ (১০ হলে ধাপ আপ)</span>
+                <span id="hud-level-progress" class="hud-val">0 / 10</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">এই শব্দে ভুল বাকি</span>
+                <span id="hud-tries" class="hud-val lives-red">3</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">মোট সঠিক শব্দ / গতি</span>
+                <span id="hud-total-speed" class="hud-val">0 | 1.0x</span>
+            </div>
         </div>
-        <h4 style="margin-top:20px;">ইউজার ম্যানেজমেন্ট:</h4>
-        <table>
-            <thead><tr><th>নাম</th><th>ইউজার</th><th>পাসওয়ার্ড</th><th>মেয়াদ (পরিবর্তন করুন)</th><th>স্ট্যাটাস</th></tr></thead>
-            <tbody id="adm-table"></tbody>
-        </table>
-        <button class="btn-main" style="background:#666; margin-top:20px; width:auto" onclick="location.reload()">Logout Admin</button>
+
+        <div id="arena" class="arena">
+            <div id="falling-word" class="falling-word">প্রস্তুত</div>
+            <div class="bottom-line"></div>
+        </div>
+
+        <div class="type-area">
+            <input type="text" id="word-input" placeholder="ওপরের শব্দটি দেখে টাইপ করে Enter চাপুন..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <button class="btn btn-success" onclick="submitWord()">চেক</button>
+        </div>
+
+        <div id="feedback" class="feedback info">শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—সঠিক শব্দ লিখে Enter চাপুন।</div>
     </div>
+
+    <!-- রিস্টার্ট / নতুন করে শুরু করার স্ক্রিন -->
+    <div id="gameover-screen" class="card gameover-box hidden">
+        <h2 id="gameover-heading" style="color: var(--red);">নতুন করে শুরু করতে হবে</h2>
+        <p id="gameover-reason">একটি শব্দে ৩ বার ভুল হওয়ায় বর্তমান রাউন্ড শেষ হয়েছে।</p>
+
+        <div class="stats-row">
+            <div class="stat-pill">পৌঁছানো ধাপ: <b id="end-level">1</b></div>
+            <div class="stat-pill">মোট সঠিক শব্দ: <b id="end-correct">0</b></div>
+            <div class="stat-pill">মোড: <b id="end-mode">--</b></div>
+        </div>
+
+        <div class="action-row">
+            <button class="btn btn-primary" style="width: auto;" onclick="restartSameSetup()">নতুন করে শুরু করুন</button>
+            <button class="btn btn-secondary" onclick="backToSetup()">ভাষা / মোড পরিবর্তন</button>
+        </div>
+    </div>
+
 </div>
 
 <script>
-    (function() { emailjs.init("YOUR_PUBLIC_KEY"); })();
+    const BN_VOWELS_SHORT = ["অ", "আ", "ই", "উ", "এ", "ও"];
+    const BN_CONSONANTS_EASY = ["ক", "খ", "গ", "ঘ", "চ", "ছ", "জ", "ট", "ত", "দ", "ন", "প", "ব", "ম", "র", "ল", "স", "হ"];
+    const BN_KARS_EASY = ["", "া", "ি", "ী", "ু", "ে", "ো"];
+    const BN_CONSONANTS_HARD = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ", "ঝ", "ঞ", "ট", "ঠ", "ড", "ঢ", "ণ", "ত", "থ", "দ", "ধ", "ন", "প", "ফ", "ব", "ভ", "ম", "য", "র", "ল", "শ", "ষ", "স", "হ", "ড়", "ঢ়", "য়"];
+    const BN_KARS_ALL = ["", "া", "ি", "ী", "ু", "ূ", "ৃ", "ে", "ৈ", "ো", "ৌ"];
+    const BN_JUKTA_EXTREME = ["ঙ্ক্ষ", "ঙ্ঘ", "ঞ্ছ", "ঞ্জ", "ণ্ঠ", "ণ্ড", "ন্ত্ব", "ন্দ্ব", "ন্ধ্র", "ম্প্র", "ম্ভ্র", "ল্ক", "ল্ফ", "স্ক্র", "স্ট্র", "স্প্র", "ক্ষ্ম", "ত্র্য", "দ্ভ্র", "ষ্ক্র", "হ্ম", "্র্য", "্য"];
 
-    let users = JSON.parse(localStorage.getItem('bcc_final_users')) || [];
-    let passage = localStorage.getItem('bcc_final_text') || "প্যাসেজ এখানে যুক্ত করুন।";
-    let examDuration = parseInt(localStorage.getItem('bcc_exam_time')) || 300; 
-    let minWPM = parseInt(localStorage.getItem('bcc_min_wpm')) || 20;
-    
-    let adminPass = "admin123";
-    let timeLeft = examDuration, timerOn = false, timerInt, generatedCode, tempUser;
+    const EN_CONSONANTS_EASY = ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "r", "s", "t", "v", "w"];
+    const EN_VOWELS = ["a", "e", "i", "o", "u"];
+    const EN_CONSONANTS_ALL = ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "q", "r", "s", "t", "v", "w", "x", "y", "z"];
+    const EN_BLENDS = ["bl", "br", "ch", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "ph", "pl", "pr", "sc", "sh", "sk", "sl", "sm", "sn", "sp", "st", "sw", "th", "tr", "tw", "wh", "wr"];
+    const EN_ENDINGS = ["ing", "ed", "er", "est", "tion", "ment", "ness", "ly", "ight", "ound", "alk"];
+    const EN_EXTREME_CLUSTERS = ["sch", "str", "spr", "scr", "thr", "phr", "spl", "squ", "cht", "nth", "rph", "xtr", "tch", "dge"];
+    const EN_EXTREME_SUFFIXES = ["iousness", "istically", "ativeness", "ification", "elessness", "ospherical", "chronically", "morphically", "quentiality", "psychosis"];
 
-    const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
-        ? new Intl.Segmenter('bn', { granularity: 'grapheme' })
-        : null;
+    let selectedLang = "bn";
+    let selectedMode = "easy";
 
-    function toUnits(str) {
-        if (!str) return [];
-        if (segmenter) {
-            return Array.from(segmenter.segment(str), item => item.segment);
-        }
-        return Array.from(str);
+    let level = 1;
+    let levelCorrectCount = 0;
+    let totalCorrectCount = 0;
+    let wrongAttemptsOnCurrentWord = 0;
+    const MAX_WRONG_PER_WORD = 3;
+    const WORDS_PER_LEVEL = 10;
+
+    let currentWord = "";
+    let fallY = 0;
+    let animFrameId = null;
+    let lastTimestamp = null;
+    let isRunning = false;
+
+    function randItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    function escapeHTML(str) {
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
+    function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    document.getElementById('p-text').innerText = passage;
-    updateTimerDisplay();
-
-    function updateTimerDisplay() {
-        let m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-        document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
-    }
-
-    function showPage(id) {
-        document.querySelectorAll('.container > div').forEach(d => d.classList.add('hidden'));
-        document.getElementById(id).classList.remove('hidden');
-    }
-
-    function doSignup() {
-        const n = document.getElementById('sign-name').value;
-        const u = document.getElementById('sign-user').value.toLowerCase().trim();
-        const p = document.getElementById('sign-pass').value;
-        const btn = document.getElementById('send-code-btn');
-        if (!u.endsWith("@gmail.com")) return alert("শুধুমাত্র Gmail ব্যবহার করুন!");
-        if (n === "" || p.length < 6) return alert("সব ঘর সঠিক তথ্য দিয়ে পূরণ করুন!");
-        generatedCode = Math.floor(1000 + Math.random() * 9000);
-        tempUser = { name: n, user: u, pass: p };
-        btn.innerText = "পাঠানো হচ্ছে..."; btn.disabled = true;
-        emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", { to_email: u, to_name: n, code: generatedCode })
-        .then(() => {
-            alert("আপনার জিমেইলে কোড পাঠানো হয়েছে। " + generatedCode);
-            document.getElementById('sign-inputs').classList.add('hidden');
-            document.getElementById('verify-div').classList.remove('hidden');
-        }, () => {
-            alert("মেইল পাঠানো সম্ভব হয়নি। কোড: " + generatedCode);
-            document.getElementById('sign-inputs').classList.add('hidden');
-            document.getElementById('verify-div').classList.remove('hidden');
-        });
-    }
-
-    function doLogin() {
-        users = JSON.parse(localStorage.getItem('bcc_final_users')) || [];
-        const u = document.getElementById('login-user').value.toLowerCase().trim();
-        const p = document.getElementById('login-pass').value;
-        const found = users.find(x => x.user === u && x.pass === p);
-        if (found) {
-            if (new Date().getTime() > found.expiry) return alert("আপনার অ্যাকাউন্টের মেয়াদ শেষ হয়েছে! এডমিনের সাথে যোগাযোগ করুন।");
-            clearInterval(timerInt);
-            timerOn = false;
-            timeLeft = examDuration;
-            updateTimerDisplay();
-            document.getElementById('display-name').innerText = found.name;
-            document.getElementById('t-input').value = "";
-            showPage('page-exam');
-        } else alert("ভুল তথ্য!");
-    }
-
-    function verifyAndFinish() {
-        const code = document.getElementById('verify-code').value;
-        if (code === generatedCode.toString()) {
-            let exp = new Date(); exp.setDate(exp.getDate() + 30);
-            users.push({ ...tempUser, expiry: exp.getTime() });
-            localStorage.setItem('bcc_final_users', JSON.stringify(users));
-            alert("রেজিস্ট্রেশন সফল!"); location.reload();
-        } else alert("ভুল কোড!");
-    }
-
-    function doRecover() {
-        const email = document.getElementById('recover-email').value.toLowerCase().trim();
-        const found = users.find(x => x.user === email);
-        if (found) alert("আপনার পাসওয়ার্ড: " + found.pass); else alert("ইমেইল পাওয়া যায়নি!");
-    }
-
-    function checkAdminAccess() {
-        if (document.getElementById('admin-entry-pass').value === adminPass) {
-            document.getElementById('adm-text').value = passage;
-            document.getElementById('adm-time').value = examDuration;
-            document.getElementById('adm-min-wpm').value = minWPM;
-            renderAdminTable(); showPage('page-admin');
-        } else alert("ভুল এডমিন পাসওয়ার্ড!");
-    }
-
-    function renderAdminTable() {
-        const tbody = document.getElementById('adm-table');
-        tbody.innerHTML = "";
-        users.forEach((u, index) => {
-            const status = new Date().getTime() > u.expiry ? "<span style='color:red'>Expired</span>" : "<span style='color:green'>Active</span>";
-            const dateStr = new Date(u.expiry).toISOString().split('T')[0];
-            tbody.innerHTML += `<tr><td>${escapeHTML(u.name)}</td><td>${escapeHTML(u.user)}</td><td>${escapeHTML(u.pass)}</td><td><input type="date" value="${dateStr}" class="expiry-edit" onchange="updateExpiry(${index}, this.value)"></td><td>${status}</td></tr>`;
-        });
-    }
-
-    function updateExpiry(index, newVal) {
-        if (newVal) {
-            users[index].expiry = new Date(newVal).getTime();
-            localStorage.setItem('bcc_final_users', JSON.stringify(users));
-            renderAdminTable();
-        }
-    }
-
-    function startCount() {
-        if (!timerOn) {
-            timerOn = true;
-            timerInt = setInterval(() => {
-                timeLeft--;
-                updateTimerDisplay();
-                if (timeLeft <= 0) {
-                    timeLeft = 0;
-                    updateTimerDisplay();
-                    finishExam();
+    function generateBanglaWord(mode) {
+        if (mode === "easy") {
+            const sylCount = randInt(1, 2);
+            let word = "";
+            for (let i = 0; i < sylCount; i++) {
+                if (i === 0 && Math.random() < 0.25) {
+                    word += randItem(BN_VOWELS_SHORT);
+                } else {
+                    const c = randItem(BN_CONSONANTS_EASY);
+                    const k = randItem(BN_KARS_EASY);
+                    word += c + k;
                 }
-            }, 1000);
+            }
+            return word.normalize("NFC");
         }
-    }
 
-    function finishExam() {
-        clearInterval(timerInt);
-        timerOn = false;
+        if (mode === "medium") {
+            const sylCount = randInt(2, 3);
+            let word = "";
+            for (let i = 0; i < sylCount; i++) {
+                const c = randItem(BN_CONSONANTS_HARD);
+                const k = randItem(BN_KARS_ALL);
+                word += c + k;
+                if (i === 0 && Math.random() < 0.35) {
+                    word += randItem(["্য", "্র", "র"]);
+                }
+            }
+            return word.normalize("NFC");
+        }
 
-        const inpBox = document.getElementById('t-input');
-        const rawInput = inpBox.value;
-        const normalizedInp = rawInput.normalize('NFC');
-        const normalizedPassage = passage.normalize('NFC');
+        // সবচেয়ে হার্ড (hardest) — জটিল যুক্তাক্ষর, রেফ, য-ফলা, র-ফলা ও দীর্ঘ কার-শৃঙ্খল
+        const blockCount = randInt(3, 4);
+        let word = "";
+        for (let i = 0; i < blockCount; i++) {
+            const jukta = randItem(BN_JUKTA_EXTREME);
+            const kar = randItem(BN_KARS_ALL);
+            const extraConsonant = randItem(BN_CONSONANTS_HARD);
+            const extraKar = randItem(["", "া", "ি", "ী", "ু", "ূ", "ৃ", "ে", "ৈ", "ো", "ৌ"]);
+            const rephOrFala = Math.random() < 0.45 ? randItem(["র্", "্য", "্র"]) : "";
 
-        const pWords = normalizedPassage.trim().split(/\s+/).filter(Boolean);
-        const iWords = normalizedInp.trim() === "" ? [] : normalizedInp.trim().split(/\s+/);
-
-        let correctUnits = 0;
-        let totalTypedUnits = 0;
-        let correctWordsCount = 0;
-        let wrongWordsCount = 0;
-        let comparisonHTML = "";
-
-        const maxLen = Math.max(pWords.length, iWords.length);
-        for (let idx = 0; idx < maxLen; idx++) {
-            const targetWord = pWords[idx] || "";
-            const userWord = iWords[idx] || "";
-            const targetUnits = toUnits(targetWord);
-            const userUnits = toUnits(userWord);
-
-            if (userWord === "") continue;
-
-            totalTypedUnits += userUnits.length;
-
-            if (targetWord !== "" && userWord === targetWord) {
-                correctWordsCount++;
-                correctUnits += targetUnits.length;
-                comparisonHTML += `<span class="correct-word">${escapeHTML(userWord)}</span> `;
+            if (jukta === "্য" || jukta === "্র") {
+                const lead = randItem(BN_CONSONANTS_HARD);
+                word += lead + jukta + kar + extraConsonant + extraKar;
             } else {
-                wrongWordsCount++;
-                let wordMatched = 0;
-                const minU = Math.min(targetUnits.length, userUnits.length);
-                for (let k = 0; k < minU; k++) {
-                    if (userUnits[k] === targetUnits[k]) wordMatched++;
-                }
-                correctUnits += wordMatched;
-                comparisonHTML += `<span class="error-highlight">${escapeHTML(userWord)}</span> `;
+                word += rephOrFala + jukta + kar + extraConsonant + extraKar;
             }
         }
+        return word.normalize("NFC");
+    }
 
-        const timeSpentSeconds = Math.max(1, examDuration - timeLeft);
-        const activeMins = timeSpentSeconds / 60;
-
-        // নির্ভুল Net WPM (5 stroke = 1 word, শুধুমাত্র সঠিক ক্যারেক্টারের ভিত্তিতে)
-        const netWordsByStroke = correctUnits / 5;
-        const wpm = (netWordsByStroke / activeMins).toFixed(2);
-
-        const accuracy = totalTypedUnits > 0
-            ? Math.min(100, (correctUnits / totalTypedUnits) * 100)
-            : 0;
-        const errorRate = totalTypedUnits > 0
-            ? Math.max(0, 100 - accuracy).toFixed(2)
-            : "0.00";
-
-        const isBangla = /[\u0980-\u09FF]/.test(passage);
-        document.getElementById('r-lang').innerText = isBangla ? "Bangla" : "English";
-
-        const statusTag = document.getElementById('r-status');
-        const hasTypedAnything = totalTypedUnits > 0;
-        if (hasTypedAnything && parseFloat(wpm) >= minWPM && parseFloat(errorRate) <= 5.00) {
-            statusTag.innerText = "PASS";
-            statusTag.style.color = "var(--green)";
-        } else {
-            statusTag.innerText = "FAIL";
-            statusTag.style.color = "var(--red)";
+    function generateEnglishWord(mode) {
+        if (mode === "easy") {
+            const pattern = randInt(0, 1);
+            if (pattern === 0) {
+                return randItem(EN_CONSONANTS_EASY) + randItem(EN_VOWELS) + randItem(EN_CONSONANTS_EASY);
+            }
+            return randItem(EN_CONSONANTS_EASY) + randItem(EN_VOWELS) + randItem(EN_CONSONANTS_EASY) + randItem(EN_VOWELS);
         }
 
-        document.getElementById('r-total-time-label').innerText = (examDuration / 60) + " মিনিট";
-        document.getElementById('r-date').innerText = new Date().toLocaleDateString();
-        document.getElementById('r-time-taken').innerText = `${Math.floor(timeSpentSeconds / 60)}:${(timeSpentSeconds % 60).toString().padStart(2, '0')}`;
-        document.getElementById('r-wpm').innerText = wpm;
-        document.getElementById('r-acc').innerText = accuracy.toFixed(2) + "%";
-        document.getElementById('r-words').innerText = (correctUnits / 5).toFixed(1) + ` (${correctWordsCount} শব্দ)`;
-        document.getElementById('r-char').innerText = totalTypedUnits;
-        document.getElementById('r-cor').innerText = correctUnits;
-        document.getElementById('r-wrong').innerText = wrongWordsCount;
-        document.getElementById('r-err').innerText = errorRate + "%";
-        document.getElementById('user-compare-text').innerHTML = comparisonHTML || "<span style='color:gray;'>কোনো লেখা টাইপ করা হয়নি।</span>";
-        document.getElementById('original-text-result').innerText = passage;
-        showPage('page-result');
+        if (mode === "medium") {
+            const blend = randItem(EN_BLENDS);
+            const v1 = randItem(EN_VOWELS);
+            const c1 = randItem(EN_CONSONANTS_ALL);
+            const suffix = Math.random() < 0.5 ? randItem(["ing", "er", "ed", "ly"]) : randItem(EN_VOWELS) + randItem(EN_CONSONANTS_ALL);
+            return blend + v1 + c1 + suffix;
+        }
+
+        // সবচেয়ে হার্ড (hardest) — দীর্ঘ, জটিল কনসোনেন্ট গুচ্ছ ও ভারী সাফিক্স-যুক্ত শব্দ
+        const c1 = randItem(EN_EXTREME_CLUSTERS);
+        const v1 = randItem(EN_VOWELS);
+        const c2 = randItem(EN_EXTREME_CLUSTERS);
+        const v2 = randItem(EN_VOWELS);
+        const c3 = randItem(EN_CONSONANTS_ALL) + randItem(EN_CONSONANTS_ALL);
+        const v3 = randItem(EN_VOWELS);
+        const suffix = randItem(EN_EXTREME_SUFFIXES);
+        return c1 + v1 + c2 + v2 + c3 + v3 + suffix;
     }
 
-    function resetForNewExam() {
-        document.getElementById('t-input').value = "";
-        location.reload();
+    function generateNextWord() {
+        return selectedLang === "bn"
+            ? generateBanglaWord(selectedMode)
+            : generateEnglishWord(selectedMode);
     }
 
-    function saveAdminSettings() {
-        localStorage.setItem('bcc_exam_time', document.getElementById('adm-time').value);
-        localStorage.setItem('bcc_min_wpm', document.getElementById('adm-min-wpm').value || "20");
-        localStorage.setItem('bcc_final_text', document.getElementById('adm-text').value);
-        alert("সেটিংস সফলভাবে সেভ হয়েছে!");
-        location.reload();
+    function getCurrentSpeed() {
+        const modeBase = selectedMode === "easy" ? 36 : (selectedMode === "medium" ? 54 : 74);
+        const levelStep = (level - 1) * 8;
+        return modeBase + levelStep;
+    }
+
+    function updateHUD() {
+        document.getElementById("hud-level").innerText = String(level);
+        document.getElementById("hud-level-progress").innerText = `${levelCorrectCount} / ${WORDS_PER_LEVEL}`;
+        document.getElementById("hud-tries").innerText = String(MAX_WRONG_PER_WORD - wrongAttemptsOnCurrentWord);
+        const speedMult = (getCurrentSpeed() / (selectedMode === "easy" ? 36 : (selectedMode === "medium" ? 54 : 74))).toFixed(1);
+        document.getElementById("hud-total-speed").innerText = `${totalCorrectCount} | ${speedMult}x`;
+    }
+
+    function spawnWord() {
+        currentWord = generateNextWord();
+        wrongAttemptsOnCurrentWord = 0;
+        fallY = 6;
+        const wordEl = document.getElementById("falling-word");
+        wordEl.classList.remove("wrong-shake");
+        wordEl.innerText = currentWord;
+        wordEl.style.top = fallY + "px";
+
+        const inputEl = document.getElementById("word-input");
+        inputEl.value = "";
+        inputEl.focus();
+        updateHUD();
+    }
+
+    function triggerRestart(reasonText) {
+        isRunning = false;
+        if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+        }
+        document.getElementById("gameover-reason").innerText = reasonText;
+        document.getElementById("end-level").innerText = String(level);
+        document.getElementById("end-correct").innerText = String(totalCorrectCount);
+        const modeLabel = selectedMode === "easy" ? "ইজি (Easy)" : (selectedMode === "medium" ? "মিডিয়াম (Medium)" : "সবচেয়ে হার্ড (Hardest)");
+        document.getElementById("end-mode").innerText = `${selectedLang === "bn" ? "বাংলা" : "ইংরেজি"} — ${modeLabel}`;
+
+        document.getElementById("game-screen").classList.add("hidden");
+        document.getElementById("gameover-screen").classList.remove("hidden");
+    }
+
+    function stepFall(timestamp) {
+        if (!isRunning) return;
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = (timestamp - lastTimestamp) / 1000;
+        lastTimestamp = timestamp;
+
+        const arena = document.getElementById("arena");
+        const wordEl = document.getElementById("falling-word");
+        const arenaHeight = arena.clientHeight;
+        const wordHeight = wordEl.offsetHeight || 50;
+
+        fallY += getCurrentSpeed() * dt;
+        wordEl.style.top = fallY + "px";
+
+        if (fallY + wordHeight >= arenaHeight - 6) {
+            wrongAttemptsOnCurrentWord++;
+            updateHUD();
+            if (wrongAttemptsOnCurrentWord >= MAX_WRONG_PER_WORD) {
+                triggerRestart(`"${currentWord}" শব্দটি নিচে পড়ে যাওয়ায় এবং ৩ বার ভুল পূর্ণ হওয়ায় নতুন করে শুরু করতে হবে।`);
+                return;
+            }
+            fallY = 6;
+            wordEl.style.top = fallY + "px";
+            wordEl.classList.add("wrong-shake");
+            setTimeout(() => wordEl.classList.remove("wrong-shake"), 350);
+            const fb = document.getElementById("feedback");
+            fb.className = "feedback err";
+            fb.innerText = `শব্দটি নিচে নেমে গিয়েছিল! এই শব্দে ভুল বাকি: ${MAX_WRONG_PER_WORD - wrongAttemptsOnCurrentWord} বার।`;
+        }
+
+        animFrameId = requestAnimationFrame(stepFall);
+    }
+
+    function submitWord() {
+        if (!isRunning) return;
+        const inputEl = document.getElementById("word-input");
+        const typed = inputEl.value.trim().normalize("NFC");
+        const fb = document.getElementById("feedback");
+
+        if (!typed) {
+            fb.className = "feedback info";
+            fb.innerText = "আগে শব্দটি টাইপ করুন।";
+            return;
+        }
+
+        if (typed === currentWord) {
+            totalCorrectCount++;
+            levelCorrectCount++;
+            fb.className = "feedback ok";
+
+            if (levelCorrectCount >= WORDS_PER_LEVEL) {
+                level++;
+                levelCorrectCount = 0;
+                fb.innerText = `অভিনন্দন! ১০টি সঠিক শব্দ পূর্ণ হয়েছে—আপনি এখন ধাপ ${level}-এ! ওপর থেকে পড়ার গতি কিছুটা বেড়েছে।`;
+            } else {
+                fb.innerText = `ঠিক আছে! (${levelCorrectCount}/${WORDS_PER_LEVEL})`;
+            }
+            spawnWord();
+        } else {
+            wrongAttemptsOnCurrentWord++;
+            updateHUD();
+            const wordEl = document.getElementById("falling-word");
+            wordEl.classList.add("wrong-shake");
+            setTimeout(() => wordEl.classList.remove("wrong-shake"), 300);
+
+            if (wrongAttemptsOnCurrentWord >= MAX_WRONG_PER_WORD) {
+                triggerRestart(`"${currentWord}" শব্দে ৩ বার ভুল করেছেন। তাই নতুন করে শুরু করতে হবে।`);
+                return;
+            }
+
+            fb.className = "feedback err";
+            fb.innerText = `ভুল হয়েছে! এই শব্দে আর ${MAX_WRONG_PER_WORD - wrongAttemptsOnCurrentWord} বার ভুল করতে পারবেন।`;
+            inputEl.value = "";
+            inputEl.focus();
+        }
+    }
+
+    document.getElementById("word-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            submitWord();
+        }
+    });
+
+    function startTraining() {
+        selectedLang = document.getElementById("lang-select").value;
+        selectedMode = document.getElementById("mode-select").value;
+
+        level = 1;
+        levelCorrectCount = 0;
+        totalCorrectCount = 0;
+        wrongAttemptsOnCurrentWord = 0;
+        lastTimestamp = null;
+
+        document.getElementById("setup-screen").classList.add("hidden");
+        document.getElementById("gameover-screen").classList.add("hidden");
+        document.getElementById("game-screen").classList.remove("hidden");
+
+        document.getElementById("feedback").className = "feedback info";
+        document.getElementById("feedback").innerText = "শুরু হয়েছে! ওপর থেকে শব্দ নেমে আসছে—সঠিক শব্দ লিখে Enter চাপুন।";
+
+        spawnWord();
+        isRunning = true;
+        animFrameId = requestAnimationFrame(stepFall);
+    }
+
+    function restartSameSetup() {
+        startTraining();
+    }
+
+    function backToSetup() {
+        isRunning = false;
+        if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+        }
+        document.getElementById("gameover-screen").classList.add("hidden");
+        document.getElementById("game-screen").classList.add("hidden");
+        document.getElementById("setup-screen").classList.remove("hidden");
     }
 </script>
 </body>
