@@ -410,7 +410,7 @@
     let isRunning = false;
     let isAdvancing = false;
     let hasCrossedBottomLine = false;
-    let lastCheckedInput = "";
+    let prevInputLen = 0;
 
     function enterFullscreen() {
         const target = document.documentElement;
@@ -546,7 +546,7 @@
         hasCrossedBottomLine = false;
         fallY = 6;
         isAdvancing = false;
-        lastCheckedInput = "";
+        prevInputLen = 0;
 
         const wordEl = document.getElementById("falling-word");
         wordEl.classList.remove("wrong-shake");
@@ -563,7 +563,7 @@
     function triggerRestart(reasonText) {
         isRunning = false;
         isAdvancing = false;
-        lastCheckedInput = "";
+        prevInputLen = 0;
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
@@ -586,9 +586,10 @@
 
         const arena = document.getElementById("arena");
         const wordEl = document.getElementById("falling-word");
+        const lineEl = arena.querySelector(".bottom-line");
         const arenaHeight = arena.clientHeight;
         const wordHeight = wordEl.offsetHeight || 50;
-        const lineTop = arenaHeight - 12;
+        const lineTop = lineEl ? lineEl.offsetTop : (arenaHeight - 12);
 
         fallY += getCurrentSpeed() * dt;
         wordEl.style.top = fallY + "px";
@@ -631,7 +632,8 @@
     function registerTypingMistake() {
         if (isAdvancing || !hasCrossedBottomLine) return;
 
-        remainingMistakes = Math.max(0, remainingMistakes - 1);
+        remainingMistakes -= 1;
+        if (remainingMistakes < 0) remainingMistakes = 0;
         updateHUD();
 
         const wordEl = document.getElementById("falling-word");
@@ -666,24 +668,23 @@
     wordInputEl.addEventListener("input", function () {
         if (!isRunning || isAdvancing) return;
         const currentVal = this.value.normalize("NFC");
+        const newLen = currentVal.length;
 
         if (!currentVal) {
-            lastCheckedInput = "";
+            prevInputLen = 0;
             this.classList.remove("input-error");
             return;
         }
 
         if (currentVal === currentWord || currentVal.trim() === currentWord) {
+            prevInputLen = newLen;
             handleCorrectWord();
             return;
         }
 
         if (!hasCrossedBottomLine) {
+            prevInputLen = newLen;
             this.classList.remove("input-error");
-            return;
-        }
-
-        if (currentVal === lastCheckedInput) {
             return;
         }
 
@@ -691,11 +692,13 @@
         const isPrefixMatch = targetNorm.startsWith(currentVal);
 
         if (isPrefixMatch) {
-            lastCheckedInput = currentVal;
+            prevInputLen = newLen;
             this.classList.remove("input-error");
         } else {
-            lastCheckedInput = currentVal;
-            registerTypingMistake();
+            if (newLen > prevInputLen || prevInputLen === 0) {
+                registerTypingMistake();
+            }
+            prevInputLen = newLen;
         }
     });
 
@@ -717,7 +720,7 @@
         hasCrossedBottomLine = false;
         lastTimestamp = null;
         isAdvancing = false;
-        lastCheckedInput = "";
+        prevInputLen = 0;
 
         enterFullscreen();
 
@@ -741,7 +744,7 @@
         isRunning = false;
         isAdvancing = false;
         hasCrossedBottomLine = false;
-        lastCheckedInput = "";
+        prevInputLen = 0;
         if (animFrameId) {
             cancelAnimationFrame(animFrameId);
             animFrameId = null;
